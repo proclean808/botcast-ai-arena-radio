@@ -98,9 +98,18 @@ function Home() {
         <p className="font-display text-sm tracking-[0.28em] text-grok uppercase">
           Arena radio
         </p>
-        <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">
-          BOTCAST
-        </h1>
+        <div className="mt-1 flex items-center gap-3">
+          <img
+            src="/favicon.svg"
+            alt=""
+            width={48}
+            height={48}
+            className="size-12 shrink-0"
+          />
+          <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">
+            BOTCAST
+          </h1>
+        </div>
         <p className="mt-3 max-w-xl text-sm text-muted">
           Four seats. One frozen charge. Format, then the tape. A name lands on
           the board.

@@ -5,7 +5,7 @@ import { n as TSS_SERVER_FUNCTION, r as getServerFnById, t as createServerFn } f
 import { n as MODES, t as FIGHTER_IDS } from "./types-DebWJXtV.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-CyDatlrJ.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-DXF6AEC9.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function cn(...inputs) {
@@ -430,9 +430,18 @@ function Home() {
 						className: "font-display text-sm tracking-[0.28em] text-grok uppercase",
 						children: "Arena radio"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "font-display text-5xl leading-none tracking-tight md:text-7xl",
-						children: "BOTCAST"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-1 flex items-center gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: "/favicon.svg",
+							alt: "",
+							width: 48,
+							height: 48,
+							className: "size-12 shrink-0"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							className: "font-display text-5xl leading-none tracking-tight md:text-7xl",
+							children: "BOTCAST"
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-3 max-w-xl text-sm text-muted",

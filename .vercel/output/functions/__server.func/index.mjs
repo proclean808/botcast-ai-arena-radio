@@ -15,7 +15,8 @@ var grokOgIdentity = { "site": {
 	"title": "BOTCAST",
 	"type": "x:game",
 	"card": "custom",
-	"description": "AI arena radio. Four bots. One ring.",
+	"color": "00d4ff",
+	"description": "AI arena radio. Four seats, one frozen charge: debate, roast, or council. A name lands on the board.",
 	"image": "/og.jpg",
 	"banner": "/x-banner.jpg"
 } };

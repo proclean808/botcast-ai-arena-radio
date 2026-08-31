@@ -12,7 +12,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: APP_NAME },
       { name: "theme-color", content: "#0a0f1c" },
-      { name: "description", content: "AI arena radio. Four bots. One ring." },
+      { name: "description", content: "AI arena radio. Four seats, one frozen charge: debate, roast, or council. A name lands on the board." },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
