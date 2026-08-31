@@ -91,11 +91,19 @@ function Home() {
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-4 pb-20 pt-8 md:px-8">
       <header className="mb-8">
-        <p className="font-display text-sm tracking-[0.28em] text-grok uppercase">Arena radio</p>
-        <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">BOTCAST</h1>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="arena-badge text-success">Online · Grok 4.5</span>
+          <span className="arena-badge text-accent">Performance · Arena</span>
+        </div>
+        <p className="font-display text-sm tracking-[0.28em] text-grok uppercase">
+          Arena radio
+        </p>
+        <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">
+          BOTCAST
+        </h1>
         <p className="mt-3 max-w-xl text-sm text-muted">
-          Four colored seats. One frozen charge. You pick the format, they
-          argue, a name lands on the board.
+          Four seats. One frozen charge. Format, then the tape. A name lands on
+          the board.
         </p>
       </header>
 
@@ -104,8 +112,8 @@ function Home() {
           <li
             key={s.n}
             className={cn(
-              "rounded-lg border px-3 py-3",
-              phase === i ? "border-accent bg-raised" : "border-border bg-surface",
+              "arena-card px-3 py-3",
+              phase === i ? "border-accent" : "",
             )}
           >
             <p className="font-display text-xs tracking-widest text-subtle">{s.n}</p>
@@ -115,7 +123,7 @@ function Home() {
         ))}
       </ol>
 
-      <section className="rounded-xl border border-border bg-surface/80 p-4 md:p-6">
+      <section className="arena-card p-4 md:p-6">
         <RingCanvas active={active} reduced={reduced} />
         <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
           {FIGHTER_IDS.map((id) => {
@@ -124,9 +132,9 @@ function Home() {
               <li
                 key={id}
                 className={cn(
-                  "rounded-md border border-border border-t-[3px] bg-raised px-3 py-3",
+                  "arena-card rounded-md border-t-[3px] px-3 py-3",
                   f.edge,
-                  active === id && "ring-1 ring-accent",
+                  active === id && "border-accent",
                 )}
               >
                 <p className={cn("font-display text-lg tracking-wide", f.text)}>{id}</p>
@@ -150,10 +158,8 @@ function Home() {
                 setPhase(1);
               }}
               className={cn(
-                "rounded-lg border px-4 py-4 text-left",
-                mode === m
-                  ? "border-accent bg-accent text-accent-fg"
-                  : "border-border bg-raised text-fg",
+                "arena-card px-4 py-4 text-left",
+                mode === m ? "border-accent shadow-[var(--shadow-glow)]" : "",
               )}
             >
               <span className="block font-display text-xl tracking-wide">{MODE_LONG[m].label}</span>
@@ -175,7 +181,7 @@ function Home() {
             setPhase(1);
           }}
           rows={3}
-          className="w-full rounded-lg border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="w-full rounded-[var(--radius-sm)] border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
         />
         <div className="mt-3 flex flex-wrap gap-2">
           {CHARGES.map((c) => (
@@ -187,10 +193,8 @@ function Home() {
                 setPhase(1);
               }}
               className={cn(
-                "rounded-full border px-3 py-2 text-left text-xs",
-                topic === c
-                  ? "border-accent bg-accent text-accent-fg"
-                  : "border-border bg-surface text-muted",
+                "arena-badge",
+                topic === c ? "text-accent-fg bg-accent border-accent" : "text-muted",
               )}
             >
               {c}
@@ -199,12 +203,18 @@ function Home() {
         </div>
       </section>
 
-      <div className="sticky bottom-4 z-10 mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface/95 p-3 backdrop-blur-sm">
+      <div className="sticky bottom-4 z-10 mt-8 space-y-3 rounded-xl border border-border bg-bg/90 p-3 backdrop-blur-sm">
+        {busy ? (
+          <div className="arena-progress" aria-hidden>
+            <span />
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={ring}
           disabled={busy || !topic.trim()}
-          className="min-h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-fg disabled:opacity-50"
+          className="arena-btn arena-btn-primary disabled:opacity-50"
         >
           {busy
             ? "In the booth…"
@@ -224,7 +234,7 @@ function Home() {
                 setPlaying(true);
               }
             }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-raised px-4 text-sm"
+            className="arena-btn arena-btn-outline"
           >
             {playing ? <Square className="size-4" /> : <Play className="size-4" />}
             {playing ? "Stop read" : "Read aloud"}
@@ -235,16 +245,26 @@ function Home() {
             {MODE_LONG[mode].beats}
           </p>
         )}
+        </div>
       </div>
       {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
 
       {episode ? (
         <section ref={tapeRef} className="mt-12 space-y-4">
           <p className="text-sm text-muted">{episode.host}</p>
-          <p className="text-xs uppercase tracking-wider text-subtle">
-            {episode.source === "live" ? "Live booth" : "Local booth"}
-            {episode.mode === "council" ? " · Council tape" : " · Round tape"}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                "arena-badge",
+                episode.source === "live" ? "text-success" : "text-warning",
+              )}
+            >
+              {episode.source === "live" ? "Live booth" : "Local booth"}
+            </span>
+            <span className="arena-badge text-accent">
+              {episode.mode === "council" ? "Council tape" : "Round tape"}
+            </span>
+          </div>
           {episode.mode === "council" && episode.council ? (
             <CouncilBoard
               episode={episode}
@@ -258,9 +278,9 @@ function Home() {
                   <li
                     key={`${turn.round}-${turn.speaker}-${i}`}
                     className={cn(
-                      "rounded-lg border border-border bg-surface p-4 border-l-[3px]",
+                      "arena-card border-l-[3px] p-4",
                       FIGHTERS[turn.speaker].rail,
-                      i === cursor && "ring-1 ring-accent",
+                      i === cursor && "border-accent",
                     )}
                   >
                     <p
@@ -275,7 +295,7 @@ function Home() {
                   </li>
                 ))}
               </ol>
-              <div className="rounded-xl border border-border bg-raised p-5">
+              <div className="arena-card p-5">
                 <p className="font-display text-xs tracking-[0.2em] text-subtle uppercase">
                   Judge
                 </p>
@@ -298,7 +318,7 @@ function Home() {
               setPhase(1);
               window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
             }}
-            className="min-h-11 rounded-lg border border-border bg-raised px-4 text-sm"
+            className="arena-btn arena-btn-secondary"
           >
             New charge
           </button>

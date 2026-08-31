@@ -77,8 +77,8 @@ export function RingCanvas({
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
-        ctx.fillStyle = "#07080c";
-        ctx.font = "700 10px IBM Plex Sans, sans-serif";
+        ctx.fillStyle = "#0a0f1c";
+        ctx.font = "700 10px Orbitron, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(id.slice(0, 1), x, y + 0.5);

@@ -5,111 +5,11 @@ import { n as TSS_SERVER_FUNCTION, r as getServerFnById, t as createServerFn } f
 import { n as MODES, t as FIGHTER_IDS } from "./types-DebWJXtV.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-BjJ6I9nK.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-CyDatlrJ.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function cn(...inputs) {
 	return twMerge(clsx(inputs));
-}
-var STAGES = [
-	"1 Briefs",
-	"2 Blind ranks",
-	"3 Chairman"
-];
-function CouncilBoard({ episode, stage, onStage }) {
-	const council = episode.council;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex flex-wrap gap-2",
-				children: STAGES.map((label, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => onStage(i),
-					className: cn("min-h-10 rounded-md border px-3 text-sm", stage === i ? "border-accent bg-accent text-accent-fg" : "border-border bg-raised text-fg"),
-					children: label
-				}, label))
-			}),
-			stage === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-				className: "space-y-3",
-				children: episode.turns.map((turn) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: "rounded-lg border border-border bg-surface p-4",
-					style: {
-						borderLeftWidth: 3,
-						borderLeftColor: `var(--color-${turn.speaker.toLowerCase()})`
-					},
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "font-display text-sm tracking-wider text-muted",
-						children: ["Stage 1 · ", turn.speaker]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-1 text-sm leading-relaxed",
-						children: turn.text
-					})]
-				}, turn.speaker))
-			}) : null,
-			stage === 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-subtle",
-						children: "Reviewers saw Response A–D only. Names below are de-anonymized for you."
-					}),
-					council.aggregate.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-						className: "rounded-lg border border-border bg-raised p-4 text-sm",
-						children: council.aggregate.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: "flex justify-between gap-3 py-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								row.label,
-								" · ",
-								row.model
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono text-muted",
-								children: ["avg ", row.average_rank]
-							})]
-						}, row.label))
-					}) : null,
-					council.ranks.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-						className: "rounded-lg border border-border bg-surface p-4",
-						style: {
-							borderLeftWidth: 3,
-							borderLeftColor: `var(--color-${r.reviewer.toLowerCase()})`
-						},
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "font-display text-sm tracking-wider text-muted",
-								children: ["Reviewer ", r.reviewer]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 font-mono text-xs text-subtle",
-								children: r.order.join(" → ")
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-2 text-sm leading-relaxed",
-								children: r.notes
-							})
-						]
-					}, r.reviewer))
-				]
-			}) : null,
-			stage === 2 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-xl border border-border bg-raised p-5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "font-display text-xs tracking-[0.2em] text-subtle uppercase",
-						children: "Chairman"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-1 font-display text-3xl tracking-tight",
-						children: episode.judge.winner
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-3 text-sm leading-relaxed text-muted",
-						children: council.chairman || episode.judge.summary
-					})
-				]
-			}) : null
-		]
-	});
 }
 var FLOW_STEPS = [
 	{
@@ -162,7 +62,7 @@ var FIGHTERS = {
 		role: "Chaos + receipts",
 		token: "grok",
 		line: "Name the falsifier or sit down.",
-		hex: "#22d3ee",
+		hex: "#00d4ff",
 		text: "text-grok",
 		edge: "border-t-grok",
 		rail: "border-l-grok"
@@ -172,7 +72,7 @@ var FIGHTERS = {
 		role: "Careful steel",
 		token: "claude",
 		line: "Grant the rest. The load-bearing beam still snaps.",
-		hex: "#93c5fd",
+		hex: "#a0b3d1",
 		text: "text-claude",
 		edge: "border-t-claude",
 		rail: "border-l-claude"
@@ -182,7 +82,7 @@ var FIGHTERS = {
 		role: "Wide scan",
 		token: "gemini",
 		line: "Two sources implied. One omitted. Sign flips.",
-		hex: "#e879f9",
+		hex: "#ff6b35",
 		text: "text-gemini",
 		edge: "border-t-gemini",
 		rail: "border-l-gemini"
@@ -199,6 +99,134 @@ var FIGHTERS = {
 	}
 };
 MODE_LONG.debate.label, MODE_LONG.debate.blurb, MODE_LONG.roast.label, MODE_LONG.roast.blurb, MODE_LONG.home.label, MODE_LONG.home.blurb, MODE_LONG.council.label, MODE_LONG.council.blurb;
+var STAGES = [
+	"1 Briefs",
+	"2 Blind ranks",
+	"3 Chairman"
+];
+function CouncilBoard({ episode, stage, onStage }) {
+	const council = episode.council;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex flex-wrap gap-2",
+				children: STAGES.map((label, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => onStage(i),
+					className: cn("arena-btn min-h-10 px-3 text-xs", stage === i ? "arena-btn-primary" : "arena-btn-outline"),
+					children: label
+				}, label))
+			}),
+			stage === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+				className: "space-y-3",
+				children: episode.turns.map((turn) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					className: cn("arena-card border-l-[3px] p-4", FIGHTERS[turn.speaker].rail),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: cn("font-display text-sm tracking-wider", FIGHTERS[turn.speaker].text),
+						children: ["Stage 1 · ", turn.speaker]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-1 text-sm leading-relaxed",
+						children: turn.text
+					})]
+				}, turn.speaker))
+			}) : null,
+			stage === 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-subtle",
+						children: "Reviewers saw Response A–D only. Names below are de-anonymized for you."
+					}),
+					council.aggregate.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "arena-card overflow-x-auto",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full text-left text-sm",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
+								className: "font-display text-xs uppercase tracking-wider text-subtle",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-4 py-3",
+										children: "Model"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-4 py-3",
+										children: "Label"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-4 py-3",
+										children: "Avg rank"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-4 py-3",
+										children: "Status"
+									})
+								] })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: council.aggregate.map((row, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-t border-border",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: cn("px-4 py-3 font-display", FIGHTERS[row.model].text),
+										children: row.model
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-4 py-3 text-muted",
+										children: row.label
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-4 py-3 font-mono",
+										children: row.average_rank
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-4 py-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: cn("arena-badge", i === 0 ? "text-success" : "text-muted"),
+											children: i === 0 ? "Leading" : "Challenging"
+										})
+									})
+								]
+							}, row.label)) })]
+						})
+					}) : null,
+					council.ranks.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						className: cn("arena-card border-l-[3px] p-4", FIGHTERS[r.reviewer].rail),
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: cn("font-display text-sm tracking-wider", FIGHTERS[r.reviewer].text),
+								children: ["Reviewer ", r.reviewer]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 font-mono text-xs text-subtle",
+								children: r.order.join(" → ")
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 text-sm leading-relaxed",
+								children: r.notes
+							})
+						]
+					}, r.reviewer))
+				]
+			}) : null,
+			stage === 2 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "arena-card p-5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "arena-badge text-accent",
+						children: "Chairman"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: cn("mt-3 font-display text-3xl tracking-tight", FIGHTERS[episode.judge.winner].text),
+						children: episode.judge.winner
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-3 text-sm leading-relaxed text-muted",
+						children: council.chairman || episode.judge.summary
+					})
+				]
+			}) : null
+		]
+	});
+}
 function RingCanvas({ active, reduced }) {
 	const ref = (0, import_react.useRef)(null);
 	const activeRef = (0, import_react.useRef)(active);
@@ -259,8 +287,8 @@ function RingCanvas({ active, reduced }) {
 				ctx.arc(x, y, r, 0, Math.PI * 2);
 				ctx.fill();
 				ctx.globalAlpha = 1;
-				ctx.fillStyle = "#07080c";
-				ctx.font = "700 10px IBM Plex Sans, sans-serif";
+				ctx.fillStyle = "#0a0f1c";
+				ctx.font = "700 10px Orbitron, sans-serif";
 				ctx.textAlign = "center";
 				ctx.textBaseline = "middle";
 				ctx.fillText(id.slice(0, 1), x, y + .5);
@@ -388,6 +416,16 @@ function Home() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "mb-8",
 				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-4 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "arena-badge text-success",
+							children: "Online · Grok 4.5"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "arena-badge text-accent",
+							children: "Performance · Arena"
+						})]
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "font-display text-sm tracking-[0.28em] text-grok uppercase",
 						children: "Arena radio"
@@ -398,14 +436,14 @@ function Home() {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-3 max-w-xl text-sm text-muted",
-						children: "Four colored seats. One frozen charge. You pick the format, they argue, a name lands on the board."
+						children: "Four seats. One frozen charge. Format, then the tape. A name lands on the board."
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
 				className: "mb-8 grid grid-cols-3 gap-2",
 				children: FLOW_STEPS.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: cn("rounded-lg border px-3 py-3", phase === i ? "border-accent bg-raised" : "border-border bg-surface"),
+					className: cn("arena-card px-3 py-3", phase === i ? "border-accent" : ""),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "font-display text-xs tracking-widest text-subtle",
@@ -423,7 +461,7 @@ function Home() {
 				}, s.n))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "rounded-xl border border-border bg-surface/80 p-4 md:p-6",
+				className: "arena-card p-4 md:p-6",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RingCanvas, {
 					active,
 					reduced
@@ -432,7 +470,7 @@ function Home() {
 					children: FIGHTER_IDS.map((id) => {
 						const f = FIGHTERS[id];
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: cn("rounded-md border border-border border-t-[3px] bg-raised px-3 py-3", f.edge, active === id && "ring-1 ring-accent"),
+							className: cn("arena-card rounded-md border-t-[3px] px-3 py-3", f.edge, active === id && "border-accent"),
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: cn("font-display text-lg tracking-wide", f.text),
@@ -464,7 +502,7 @@ function Home() {
 							setMode(m);
 							setPhase(1);
 						},
-						className: cn("rounded-lg border px-4 py-4 text-left", mode === m ? "border-accent bg-accent text-accent-fg" : "border-border bg-raised text-fg"),
+						className: cn("arena-card px-4 py-4 text-left", mode === m ? "border-accent shadow-[var(--shadow-glow)]" : ""),
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "block font-display text-xl tracking-wide",
@@ -496,7 +534,7 @@ function Home() {
 							setPhase(1);
 						},
 						rows: 3,
-						className: "w-full rounded-lg border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
+						className: "w-full rounded-[var(--radius-sm)] border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "mt-3 flex flex-wrap gap-2",
@@ -506,39 +544,46 @@ function Home() {
 								setTopic(c);
 								setPhase(1);
 							},
-							className: cn("rounded-full border px-3 py-2 text-left text-xs", topic === c ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface text-muted"),
+							className: cn("arena-badge", topic === c ? "text-accent-fg bg-accent border-accent" : "text-muted"),
 							children: c
 						}, c))
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "sticky bottom-4 z-10 mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface/95 p-3 backdrop-blur-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: ring,
-					disabled: busy || !topic.trim(),
-					className: "min-h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-fg disabled:opacity-50",
-					children: busy ? "In the booth…" : mode === "council" ? "03 Convene council" : "03 Ring the bell"
-				}), episode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						if (playing) {
-							setPlaying(false);
-							window.speechSynthesis.cancel();
-						} else {
-							setCursor(0);
-							setPlaying(true);
-						}
-					},
-					className: "inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-raised px-4 text-sm",
-					children: [playing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "size-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "size-4" }), playing ? "Stop read" : "Read aloud"]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "flex items-center gap-2 text-xs text-subtle",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, {
-						className: "size-4",
-						"aria-hidden": true
-					}), MODE_LONG[mode].beats]
+				className: "sticky bottom-4 z-10 mt-8 space-y-3 rounded-xl border border-border bg-bg/90 p-3 backdrop-blur-sm",
+				children: [busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "arena-progress",
+					"aria-hidden": true,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
+				}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: ring,
+						disabled: busy || !topic.trim(),
+						className: "arena-btn arena-btn-primary disabled:opacity-50",
+						children: busy ? "In the booth…" : mode === "council" ? "03 Convene council" : "03 Ring the bell"
+					}), episode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							if (playing) {
+								setPlaying(false);
+								window.speechSynthesis.cancel();
+							} else {
+								setCursor(0);
+								setPlaying(true);
+							}
+						},
+						className: "arena-btn arena-btn-outline",
+						children: [playing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "size-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "size-4" }), playing ? "Stop read" : "Read aloud"]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "flex items-center gap-2 text-xs text-subtle",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, {
+							className: "size-4",
+							"aria-hidden": true
+						}), MODE_LONG[mode].beats]
+					})]
 				})]
 			}),
 			error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -553,9 +598,15 @@ function Home() {
 						className: "text-sm text-muted",
 						children: episode.host
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-xs uppercase tracking-wider text-subtle",
-						children: [episode.source === "live" ? "Live booth" : "Local booth", episode.mode === "council" ? " · Council tape" : " · Round tape"]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: cn("arena-badge", episode.source === "live" ? "text-success" : "text-warning"),
+							children: episode.source === "live" ? "Live booth" : "Local booth"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "arena-badge text-accent",
+							children: episode.mode === "council" ? "Council tape" : "Round tape"
+						})]
 					}),
 					episode.mode === "council" && episode.council ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CouncilBoard, {
 						episode,
@@ -564,7 +615,7 @@ function Home() {
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
 						className: "space-y-3",
 						children: episode.turns.map((turn, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: cn("rounded-lg border border-border bg-surface p-4 border-l-[3px]", FIGHTERS[turn.speaker].rail, i === cursor && "ring-1 ring-accent"),
+							className: cn("arena-card border-l-[3px] p-4", FIGHTERS[turn.speaker].rail, i === cursor && "border-accent"),
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: cn("font-display text-sm tracking-wider", FIGHTERS[turn.speaker].text),
 								children: [
@@ -579,7 +630,7 @@ function Home() {
 							})]
 						}, `${turn.round}-${turn.speaker}-${i}`))
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "rounded-xl border border-border bg-raised p-5",
+						className: "arena-card p-5",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "font-display text-xs tracking-[0.2em] text-subtle uppercase",
@@ -605,7 +656,7 @@ function Home() {
 								behavior: reduced ? "auto" : "smooth"
 							});
 						},
-						className: "min-h-11 rounded-lg border border-border bg-raised px-4 text-sm",
+						className: "arena-btn arena-btn-secondary",
 						children: "New charge"
 					})
 				]

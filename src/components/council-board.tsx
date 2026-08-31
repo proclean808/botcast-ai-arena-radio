@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { FIGHTERS } from "@/lib/botcast/fighters";
 import type { Council, Episode } from "@/lib/botcast/types";
 
 const STAGES = ["1 Briefs", "2 Blind ranks", "3 Chairman"] as const;
@@ -23,10 +24,8 @@ export function CouncilBoard({
             type="button"
             onClick={() => onStage(i)}
             className={cn(
-              "min-h-10 rounded-md border px-3 text-sm",
-              stage === i
-                ? "border-accent bg-accent text-accent-fg"
-                : "border-border bg-raised text-fg",
+              "arena-btn min-h-10 px-3 text-xs",
+              stage === i ? "arena-btn-primary" : "arena-btn-outline",
             )}
           >
             {label}
@@ -39,10 +38,9 @@ export function CouncilBoard({
           {episode.turns.map((turn) => (
             <li
               key={turn.speaker}
-              className="rounded-lg border border-border bg-surface p-4"
-              style={{ borderLeftWidth: 3, borderLeftColor: `var(--color-${turn.speaker.toLowerCase()})` }}
+              className={cn("arena-card border-l-[3px] p-4", FIGHTERS[turn.speaker].rail)}
             >
-              <p className="font-display text-sm tracking-wider text-muted">
+              <p className={cn("font-display text-sm tracking-wider", FIGHTERS[turn.speaker].text)}>
                 Stage 1 · {turn.speaker}
               </p>
               <p className="mt-1 text-sm leading-relaxed">{turn.text}</p>
@@ -57,24 +55,46 @@ export function CouncilBoard({
             Reviewers saw Response A–D only. Names below are de-anonymized for you.
           </p>
           {council.aggregate.length ? (
-            <ol className="rounded-lg border border-border bg-raised p-4 text-sm">
-              {council.aggregate.map((row) => (
-                <li key={row.label} className="flex justify-between gap-3 py-1">
-                  <span>
-                    {row.label} · {row.model}
-                  </span>
-                  <span className="font-mono text-muted">avg {row.average_rank}</span>
-                </li>
-              ))}
-            </ol>
+            <div className="arena-card overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="font-display text-xs uppercase tracking-wider text-subtle">
+                  <tr>
+                    <th className="px-4 py-3">Model</th>
+                    <th className="px-4 py-3">Label</th>
+                    <th className="px-4 py-3">Avg rank</th>
+                    <th className="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {council.aggregate.map((row, i) => (
+                    <tr key={row.label} className="border-t border-border">
+                      <td className={cn("px-4 py-3 font-display", FIGHTERS[row.model].text)}>
+                        {row.model}
+                      </td>
+                      <td className="px-4 py-3 text-muted">{row.label}</td>
+                      <td className="px-4 py-3 font-mono">{row.average_rank}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={cn(
+                            "arena-badge",
+                            i === 0 ? "text-success" : "text-muted",
+                          )}
+                        >
+                          {i === 0 ? "Leading" : "Challenging"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
           {council.ranks.map((r) => (
             <article
               key={r.reviewer}
-              className="rounded-lg border border-border bg-surface p-4"
-              style={{ borderLeftWidth: 3, borderLeftColor: `var(--color-${r.reviewer.toLowerCase()})` }}
+              className={cn("arena-card border-l-[3px] p-4", FIGHTERS[r.reviewer].rail)}
             >
-              <p className="font-display text-sm tracking-wider text-muted">
+              <p className={cn("font-display text-sm tracking-wider", FIGHTERS[r.reviewer].text)}>
                 Reviewer {r.reviewer}
               </p>
               <p className="mt-1 font-mono text-xs text-subtle">{r.order.join(" → ")}</p>
@@ -85,11 +105,16 @@ export function CouncilBoard({
       ) : null}
 
       {stage === 2 ? (
-        <div className="rounded-xl border border-border bg-raised p-5">
-          <p className="font-display text-xs tracking-[0.2em] text-subtle uppercase">
-            Chairman
+        <div className="arena-card p-5">
+          <span className="arena-badge text-accent">Chairman</span>
+          <p
+            className={cn(
+              "mt-3 font-display text-3xl tracking-tight",
+              FIGHTERS[episode.judge.winner].text,
+            )}
+          >
+            {episode.judge.winner}
           </p>
-          <p className="mt-1 font-display text-3xl tracking-tight">{episode.judge.winner}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             {council.chairman || episode.judge.summary}
           </p>

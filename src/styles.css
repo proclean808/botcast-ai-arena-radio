@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #07080c;
-  --color-surface: #10131a;
-  --color-raised: #171c26;
-  --color-fg: #f4f4f5;
-  --color-muted: #a8b0c0;
-  --color-subtle: #6b7384;
-  --color-border: color-mix(in oklab, var(--color-fg) 14%, transparent);
-  --color-accent: #e8edf4;
-  --color-accent-fg: #07080c;
-  --color-grok: #22d3ee;
-  --color-claude: #93c5fd;
-  --color-gemini: #e879f9;
+  --color-bg: #0a0f1c;
+  --color-surface: #1a2332;
+  --color-raised: #121a28;
+  --color-fg: #ffffff;
+  --color-muted: #a0b3d1;
+  --color-subtle: #6b7f99;
+  --color-border: rgb(0 212 255 / 0.3);
+  --color-accent: #00d4ff;
+  --color-accent-fg: #0a0f1c;
+  --color-orange: #ff6b35;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-grok: #00d4ff;
+  --color-claude: #a0b3d1;
+  --color-gemini: #ff6b35;
   --color-gpt: #fbbf24;
-  --font-display: "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Roboto", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+  --shadow-glow: 0 0 8px rgb(0 212 255 / 0.35), 0 0 18px rgb(0 212 255 / 0.18);
+  --shadow-glow-orange: 0 0 8px rgb(255 107 53 / 0.35), 0 0 18px rgb(255 107 53 / 0.18);
 }
 
 @layer base {
@@ -37,9 +43,8 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     background-image:
-      radial-gradient(900px 420px at 12% -10%, rgb(34 211 238 / 0.12), transparent 60%),
-      radial-gradient(700px 380px at 92% 8%, rgb(232 121 249 / 0.1), transparent 55%),
-      radial-gradient(600px 300px at 70% 100%, rgb(251 191 36 / 0.06), transparent 50%);
+      radial-gradient(900px 480px at 8% -8%, rgb(0 212 255 / 0.14), transparent 58%),
+      radial-gradient(700px 400px at 100% 0%, rgb(255 107 53 / 0.1), transparent 52%);
     background-attachment: fixed;
   }
 
@@ -49,8 +54,8 @@
   }
 
   button {
-    transition: transform 150ms ease-out, background-color 150ms ease-out,
-      border-color 150ms ease-out, color 150ms ease-out;
+    transition: transform 150ms ease-out, box-shadow 300ms ease-out,
+      background-color 300ms ease-out, border-color 300ms ease-out;
   }
   button:active:not(:disabled) {
     transform: scale(0.96);
@@ -62,6 +67,91 @@
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .arena-card {
+    background: linear-gradient(135deg, rgb(26 35 50 / 0.88), rgb(10 15 28 / 0.92));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .arena-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.5rem 1.5rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+  }
+
+  .arena-btn-primary {
+    background: linear-gradient(45deg, #00d4ff, #00a2ff);
+    color: #0a0f1c;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .arena-btn-secondary {
+    background: linear-gradient(45deg, #ff6b35, #ff8c5a);
+    color: #0a0f1c;
+    box-shadow: var(--shadow-glow-orange);
+  }
+
+  .arena-btn-outline {
+    background: transparent;
+    color: var(--color-accent);
+    border-color: var(--color-border);
+  }
+  .arena-btn-outline:hover {
+    border-color: var(--color-accent);
+  }
+
+  .arena-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+  }
+
+  .arena-progress {
+    height: 8px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+    background: rgb(26 35 50 / 0.9);
+  }
+  .arena-progress > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(45deg, #00d4ff, #00a2ff);
+    animation: arena-load 1.2s ease-out infinite;
+  }
+
+  @keyframes arena-load {
+    0% {
+      width: 8%;
+    }
+    50% {
+      width: 72%;
+    }
+    100% {
+      width: 100%;
     }
   }
 }
