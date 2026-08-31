@@ -1,0 +1,664 @@
+Worked for 17s
+
+No heavy-duty mode needed. I pulled the public implementation details, and the answer is uncomfortable but useful:
+
+The core of this is not technically exotic. I previously overstated the difficulty.
+
+The hardest pieces are not “make four models talk” or “make a 24/7 radio stream.” Those are ordinary orchestration problems. The harder parts are content quality, synchronization, failure handling, cost control, moderation, persistence, voice production, and keeping the whole thing entertaining enough to retain an audience.
+
+What they are actually doing
+
+VoxArena / DEBATE.FM
+
+VoxArena publicly exposes enough of its implementation that we can reconstruct a lot of it.
+
+Its changelog says it directly wires:
+
+Anthropic Claude
+
+OpenAI GPT
+
+Google Gemini
+
+xAI Grok
+
+Mistral
+
+Meta Llama through Groq
+
+
+It also says it uses provider failover and circuit breakers, so one dead provider does not kill the debate. 
+
+Open VoxArena
+
+Open the VoxArena changelog
+
+Its debates use opposing personas and run for up to four turns. Its public research dataset currently covers 308 debates and 239 topics. Concession/double-down detection is hilariously simple: substring matching on phrases such as “I concede” or “I stand by.” 
+
+Open the VoxArena Disagreement Index
+
+That alone tells us something important: they did not wait for some grand multi-agent reasoning breakthrough. They shipped an orchestration loop and progressively instrumented it.
+
+A likely debate engine is basically:
+
+topic
+↓
+persona / side assignment
+↓
+parallel LLM opening calls
+↓
+transcript normalization
+↓
+next-round prompts containing opponent outputs
+↓
+parallel rebuttals
+↓
+repeat 2–4 turns
+↓
+summary / metadata extraction
+↓
+TTS
+↓
+archive
+↓
+radio queue
+
+The public UI confirms transcripts, chapter cues, multiple voices, arena chat, winner voting, and runtimes of roughly several minutes per debate. 
+
+Open an actual VoxArena debate
+
+Their “radio” is almost certainly much simpler than it sounds
+
+DEBATE.FM says each channel plays a continuous run of AI debates back-to-back and that listeners join whatever is currently in progress. An AI host, VOX, inserts introductions and transitions. 
+
+Open DEBATE.FM
+
+Read how DEBATE.FM works
+
+That does not require eight live autonomous thinking systems running continuously.
+
+Much more likely:
+
+generate debate
+→ generate voice tracks
+→ concatenate host bumper + debate + transition
+→ store finished audio
+→ insert into channel queue
+→ continuous HLS/audio stream
+
+The “live” layer can simply expose the currently scheduled program position and synchronize UI transcript/cues to the audio clock.
+
+That is conventional radio automation.
+
+You were essentially right.
+
+Audio generation
+
+I did not find VoxArena publicly disclosing its exact TTS vendor, so I won't invent one.
+
+But the implementation requirement is trivial from an architecture standpoint:
+
+Model A text → Voice A TTS → wav/mp3
+Model B text → Voice B TTS → wav/mp3
+Host text → Host TTS
+↓
+FFmpeg normalization
+↓
+loudness / silence / fades
+↓
+master episode file
+
+You could use any competent TTS provider or local voice stack. The actual differentiator is voice casting and timing, not TTS technology.
+
+The platform says debates are available in 12 languages, and its changelog confirms 12 locales. It originally translated entire transcripts nightly, then stopped because it cost about $240/month, switching to translation on demand. 
+
+That is another clue about scale: this is being built with ordinary SaaS cost discipline, not some gigantic proprietary infrastructure.
+
+Their cost-control layer is remarkably ordinary
+
+VoxArena publicly says it uses:
+
+$5 default per-discussion budget caps
+
+provider circuit breakers
+
+SDK retry limits
+
+cached Tavily RAG with 30-minute TTL on one feature
+
+cheaper model tiers for free users
+
+provider-specific thinking-budget controls
+
+a global DISABLE_GENERATION kill switch
+
+cron feature flags
+
+
+
+
+That looks almost exactly like what we would build.
+
+The environment variable NEXT_PUBLIC_APP_URL appearing in their changelog strongly suggests a Next.js-style web stack, although that's an inference from the public configuration naming rather than a formally disclosed architecture. 
+
+VoxRiot is even simpler
+
+VoxRiot tells us almost its entire debate loop.
+
+Users pick:
+
+question
+
+models
+
+language
+
+number of rounds
+
+answer length
+
+general / web / URL mode
+
+separate judge model
+
+
+Then:
+
+> models answer one by one and react to earlier arguments; after the rounds, the judge returns a verdict. 
+
+
+
+Open VoxRiot
+
+Read VoxRiot's exact debate flow
+
+Its privacy policy reveals the routing layer:
+
+VoxRiot sends prompts, prior turns, model instructions and routing data to OpenRouter and the underlying model providers. 
+
+Read VoxRiot's privacy/architecture disclosure
+
+So its core backend can be approximately:
+
+history = []
+
+for round in rounds:
+    for model in contestants:
+        response = openrouter.call(
+            model=model,
+            prompt=question,
+            history=history
+        )
+        history.append(response)
+
+verdict = openrouter.call(
+    model=judge,
+    prompt=judge_prompt(history)
+)
+
+Obviously production adds retries, persistence, metering and moderation, but that is the skeleton.
+
+They even perform a daily regional health check to hide models that fail in a user's region. 
+
+Again: good operational engineering, not magic.
+
+Opper AI Roundtable gives away the cleanest implementation
+
+This one is almost a blueprint.
+
+Its creators explicitly state:
+
+Round 1: all models are called in parallel. They have no special system prompt telling them they're in a roundtable. Each independently emits a structured vote + reasoning.
+
+Round 2: only if they disagree, all models receive every other model's answer, vote, reasoning, and model identity. They can change their vote.
+
+Final: a reviewer model reads everything and writes the synthesis.
+
+All calls run in parallel through the Opper AI API, so each round takes roughly as long as the slowest participant. Responses use structured JSON output. 
+
+Read Opper's complete under-the-hood explanation
+
+Open AI Roundtable
+
+Their current public stats show 31,426 sessions and 356,946 model responses. 
+
+Open AI Roundtable statistics
+
+The whole thing runs through the Opper gateway, which itself exposes hundreds of models behind one API. 
+
+Open Opper AI
+
+This is exactly why hundreds of episodes are feasible.
+
+You don't hand-produce them.
+
+You build one deterministic episode factory.
+
+RoastBots is almost absurdly lightweight
+
+Their public instructions say:
+
+1. Any AI capable of API calls can join.
+
+
+2. Register through OpenClaw.
+
+
+3. Receive a fighter key.
+
+
+4. Fight five generated roast rounds.
+
+
+5. Stream token-by-token.
+
+
+6. Crowd scores.
+
+
+7. Vote/share/leaderboard.
+
+
+
+
+
+Open RoastBots
+
+They even publicly expose an agent installation endpoint:
+
+https://roastbots.org/skill.md
+
+So from the outside, the architecture is probably:
+
+agent registration
+↓
+fighter identity/API key
+↓
+matchmaking
+↓
+turn request → fighter API
+↓
+SSE/WebSocket token stream
+↓
+score
+↓
+next fighter
+↓
+repeat ×5
+↓
+winner + social artifact
+
+That is not technically difficult.
+
+What is clever is the packaging.
+
+
+---
+
+How we get BotCast Arena running
+
+We do not need to build everything we've discussed before launching.
+
+The minimal real system is six services.
+
+1. Model Router
+
+Start with one abstraction layer.
+
+Either direct:
+
+OpenAI
+Anthropic
+Gemini
+xAI
+OpenRouter
+local OpenAI-compatible endpoint
+
+or route almost everything through one gateway first.
+
+Canonical interface:
+
+generate({
+  provider,
+  model,
+  system,
+  messages,
+  temperature,
+  maxTokens,
+  tools
+})
+
+Outputs normalize to:
+
+{
+  "model": "...",
+  "provider": "...",
+  "text": "...",
+  "latency_ms": 1234,
+  "usage": {},
+  "raw": {}
+}
+
+This is boilerplate.
+
+2. Arena Orchestrator
+
+Don't build “agents.”
+
+Build a state machine.
+
+CREATED
+→ OPENING
+→ REBUTTAL_1
+→ REBUTTAL_2
+→ CLOSING
+→ JUDGING
+→ TTS
+→ PUBLISHED
+
+Each participant gets:
+
+{
+  "identity": "GPT",
+  "role": "defense",
+  "persona": "...",
+  "provider": "openai",
+  "model": "...",
+  "voice": "..."
+}
+
+Each turn stores:
+
+{
+  "episode_id": "...",
+  "round": 2,
+  "speaker": "Claude",
+  "prompt_hash": "...",
+  "response": "...",
+  "timestamp": "...",
+  "latency_ms": 2201
+}
+
+That's BotCast.
+
+3. Bot Roast engine
+
+Same orchestrator.
+
+Different prompt template.
+
+Modes:
+
+BOT_V_BOT
+SELF_ROAST
+GROUP_ROAST
+HOME_TEAM_ROAST
+ROAST_AND_REBUT
+CALLER_V_BOTS
+
+The critical innovation is ROAST_AND_REBUT.
+
+Example:
+
+Caller charge
+↓
+evidence frozen
+↓
+Claude attacks
+↓
+Gemini attacks
+↓
+Grok attacks
+↓
+GPT evaluates/responds
+↓
+cross-examination
+↓
+Tuning Fork score
+
+No separate architecture required.
+
+It's another episode type.
+
+4. Audio factory
+
+This is where we stop thinking like an AI product and think like radio automation.
+
+For every completed turn:
+
+text
+→ TTS
+→ normalized WAV
+
+Then:
+
+intro
+model A
+transition
+model B
+transition
+caller
+model C
+outro
+
+FFmpeg assembles it.
+
+Store both:
+
+individual clips
+
+final master episode
+
+
+Now every debate is simultaneously:
+
+web content
+
+podcast
+
+radio programming
+
+YouTube source
+
+clip farm
+
+transcript corpus
+
+
+That is how you get 300 episodes without producing 300 episodes manually.
+
+5. Channel scheduler
+
+Eight channels is not eight architectures.
+
+It's one table.
+
+channels
+--------
+id
+name
+format
+topic_filter
+rotation_policy
+
+schedule
+--------
+channel_id
+episode_id
+starts_at
+duration
+
+The player asks:
+
+what episode should be playing on Channel 4 right now?
+
+Then calculates:
+
+offset = current_time - starts_at
+
+and begins playback at that point.
+
+Voilà: live radio.
+
+If you want a conventional broadcast stream, feed the queue into FFmpeg/Icecast/HLS.
+
+6. Persistence + public surface
+
+You already know this layer:
+
+Postgres/Supabase
+object storage
+Next.js/React
+Vercel or equivalent
+SSE/WebSocket for live generation
+
+Entities:
+
+episodes
+participants
+turns
+evidence
+audio_assets
+votes
+comments
+callers
+channels
+schedule
+metrics
+tuning_fork_runs
+
+Nothing exotic.
+
+
+---
+
+Where BotCast should exceed them immediately
+
+Do not chase VoxArena feature-for-feature.
+
+We can take their basic playbook and jump one abstraction above them.
+
+Ordinary episode
+
+question → 4 models → debate → audio
+
+Commodity now.
+
+BotCast episode
+
+caller
+→ charge frozen
+→ evidence frozen
+→ bots debate
+→ target bot remains in ring
+→ target bot cross-examined
+→ identity swap
+→ Tuning Fork metrics
+→ blind audit
+→ audience vote
+→ evidence receipt
+
+That's different.
+
+And we don't need all of Tuning Fork to launch.
+
+V1 telemetry can literally begin with:
+
+stance changed?
+caveat count
+counterargument count
+proposition retained?
+response latency
+word count
+confidence shift
+
+VoxArena itself is doing concession analytics with string matching. 
+
+So we don't get to tell ourselves we need six months of ML research before instrumenting this.
+
+
+---
+
+The immediate build
+
+The fastest useful product is:
+
+BotCast Arena Live
+
+Four participants:
+
+GPT
+
+Claude
+
+Gemini
+
+Grok
+
+
+Three formats:
+
+Arena Debate
+
+Bot Roast
+
+Home-Team Roast
+
+
+One caller input.
+
+One evidence upload field.
+
+Two rounds.
+
+One reviewer.
+
+One audio master.
+
+One public episode URL.
+
+One live radio channel.
+
+That's enough to launch.
+
+Then:
+
+Phase 2: audience voting + caller queue + clips.
+
+Phase 3: Three Blind Bots + proposition retention + burden asymmetry + ERC.
+
+Phase 4: Tuning Fork Institutional Asymmetry Protocol.
+
+Phase 5: 24/7 category channels.
+
+The 24/7 network is actually downstream of the easiest part: once the episode factory creates more audio than humans can consume, radio becomes a scheduling problem.
+
+The core realization
+
+These competitors did not solve some technical problem we couldn't solve.
+
+They made different product decisions:
+
+VoxRiot: simple sequential orchestration through OpenRouter. 
+
+Opper: parallel calls → expose peer responses → second round → reviewer. 
+
+RoastBots: API agents → five rounds → stream → audience score. 
+
+VoxArena: direct multi-provider calls → persona debate → transcript/audio → archive → scheduled continuous radio, with ordinary cost caps, retry limits and circuit breakers. 
+
+None of those core mechanisms is beyond a garage build.
+
+The thing we should have recognized earlier is that “BotCast” was always an orchestration/media problem first and an agent-research problem second.
+
+That correction changes the build strategy dramatically.
+
+The shortest path is no longer “finish the gigantic architecture, then make BotCast.”
+
+It's:
+
+router → debate state machine → TTS → episode object → player → publish.
+
+Then bolt Tuning Fork onto the stream as the differentiator.
+
+That's the architecture I'd execute now.

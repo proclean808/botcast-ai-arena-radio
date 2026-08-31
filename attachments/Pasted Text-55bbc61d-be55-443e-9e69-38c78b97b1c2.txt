@@ -1,0 +1,17 @@
+Same issue?
+
+Yes—**it is the same file and the same failure**. The new attachment has the identical size and content pattern, including stripped indentation and unclosed structures, so it cannot be parsed or run as valid Python. [1]
+
+The first error would occur immediately after:
+
+```python
+def utc_now() -> str:
+return datetime.now(timezone.utc).isoformat()
+```
+
+Python requires the `return` line to be indented. The later missing closures in `ollama_chat`, `parse_model_json`, `write_receipt`, the `write_receipt(...)` call, and `parser.add_argument("--watch", ...)` would still fail after that is repaired. [1]
+
+This looks like a **code-export/rendering issue that removed leading whitespace**, not a logic regression in the original program. Send it as a `.zip`, a GitHub raw link, or paste it in a fenced code block, and I can validate the actual source precisely. [1]
+
+Citations:
+[1] worker.py https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/44686603/06404fec-a710-451d-b310-6fb44310a094/worker.py?AWSAccessKeyId=ASIA2F3EMEYE5NLY6NRH&Signature=L8tdNCVQ6Q5Km5wGC3wForpzzxI%3D&x-amz-security-token=IQoJb3JpZ2luX2VjEJL%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLWVhc3QtMSJGMEQCIAJN0jbUNOaJ34Lo7yQSexKp4uPBTqjfwL%2Fy6k9R2BkpAiAnRjKeYxiHa7l3LvryAVcq7ijljx9lpXB%2FnamuRIpouSrzBAhbEAEaDDY5OTc1MzMwOTcwNSIMrJQYO%2F%2FJexWgq8G2KtAEn9sDnoFsXiqfQopWHz7OmG0A%2B3Bu2xyN7Bh0SB8hCEjlrsdvvzAqHm2on%2Far3vCU7afiTDcAQ8IRSk3XQSW3r0z2flH8j2jDCn07pnkK0nI6TUBSQZNE3YYGS3%2Bu4KiKYxFLZlPJohXwr224p%2F1jTCvL89jlTnEobzO3KyXVL3pcC8QQaTUOSYYCl8C3%2BpycLner5wnpTx1wWIFgFzter6%2B5XflcHcIkbJAGcZhRs01lvWTTECeWvcKkZA0m%2FE9g2eRuMuqwcKTVVrqdTwwX3Imo%2BAAGeaWPSKWyRS6JZNdMMyj1CRiIYALW2wk7tzq2ovbxeJ6REcl5LVFZK%2B4D3OU05MQ8IEd%2FBnJXPCd%2F5DM702WwndUVlO4y5EkfX0NluDf5JC6org%2BxbESRrRLKTXRfmznTlv2Fv3wLfvs59Wdxr2fci6v2vzhP9OMHbw3UKJ6HDKJRpyKUx6wtW5dEqG9A%2BKv3P5jJI%2BuNJ8Licv%2B%2F7Ljpkec5F887oFn6s%2FHXzHpd9TlzmljYxTZoHQpx%2BB97BbSBN7tyhA6DRpdONR5r6b9qg0eE%2Fmn1JyhgOBPqyrZg5Rki7bwX0QD83QAQBwkU0sdT67J5zfWa1Lln6RnDpiEPRpxzzfmSevQRhNDk4ixlXHiQ7YBgBDICzDb2S%2FPSxVfEjbYyauiprvf3Iv42gRF%2BQpSsZafOBs8zV7zA%2BxYIgE0oRNeSEUmSQjDIKAmi2xj9PH59Rhv2txPAKFNQaMRpBi2dfVUBOXN4Rjsax%2BsrW42JnRpTlZUlkaXceDCU7cjUBjqZATrFTvC2UMY0x6p158j0uZzW7EfSKJikdD1NWhq74Qvb979VTVP3AOWKOpzgNcpwK9Z1bLZeNLR5kgjBIAsmUufhxYG%2Bzo0Tp5aNUCTV8L1cZmd%2BQwzautmq%2FdkVgqTmsIq%2FXFaUIZHbed%2FZaoNTjrBShlwjNxTL7CADXzDkjKximA8CTOgq%2BL6Cu%2FqD%2BFR4kfngvXsCQVH8Tw%3D%3D&Expires=1787968101

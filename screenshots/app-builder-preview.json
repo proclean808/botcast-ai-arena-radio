@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "BOTCAST",
+      "hasCanvas": true,
+      "bodyTextLen": 425,
+      "bodyTextHash": "6afb0ea0789e52f227eee70de2409b2a9a5dbd0d35ceb1fe243f3bf8d3911517",
+      "bodyTextPrefix": "ARENA RADIO BOTCAST Four personas. Two rounds. One frozen charge",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "BOTCAST",
+      "hasCanvas": true,
+      "bodyTextLen": 425,
+      "bodyTextHash": "6afb0ea0789e52f227eee70de2409b2a9a5dbd0d35ceb1fe243f3bf8d3911517",
+      "bodyTextPrefix": "ARENA RADIO BOTCAST Four personas. Two rounds. One frozen charge",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

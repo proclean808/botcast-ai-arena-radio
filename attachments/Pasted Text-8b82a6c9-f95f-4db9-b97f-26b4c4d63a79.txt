@@ -1,0 +1,50 @@
+Yes — keep this hard-separated from the phone control plane.
+
+The handoff is basically saying BotCast is not an “agent architecture” problem at all. It’s a media orchestration product with some adjudication mechanics layered on top. That’s a useful simplification.
+
+The build boundary should stay:
+
+PhoneCLAW / AutoDroid inbox → local model → action/response → receipt
+
+BotCast topic → model router → debate state machine → TTS → episode asset → scheduler/player → evidence/score receipt
+
+Do not let shared concepts like receipts, Tuning Fork, model routing, or cost caps trick us into sharing runtime code prematurely. They can share schemas and ideas, not deployment surfaces.
+
+For BotCast, I’d freeze the MVP around the six-service spine you listed:
+
+1. Model router — provider abstraction, budget limits, fallback, per-speaker config.
+
+
+2. Debate state machine — opening, rebuttal, cross-exam, closing, judge.
+
+
+3. Mode engine — debate, roast, roundtable, caller challenge.
+
+
+4. Audio factory — TTS, normalization, mixing, FFmpeg render, chapter markers.
+
+
+5. Channel scheduler — queue episodes, replay, “live” continuous station behavior.
+
+
+6. Postgres + web UI — topics, agents, episodes, scores, transcripts, receipts.
+
+
+
+The differentiation should not be “multiple AIs talking.” That is commodity now.
+
+The defensible layer is:
+
+caller charge → frozen proposition → evidence ledger → forced cross-exam → proposition-retention checks → Tuning Fork metrics → judge result → reproducible receipt
+
+That turns BotCast from “AI radio” into something closer to public adversarial model sport with auditability.
+
+The smartest MVP cut is even thinner than the full arena:
+
+one topic → three models → three rounds → one judge → TTS → one playable episode → transcript + score receipt
+
+No continuous station yet. No crowd voting. No fancy caller mode. No full institutional-asymmetry protocol. Just prove the episode factory can reliably produce something entertaining and inspectable.
+
+And I agree with the sequencing call in the handoff: do not try to finish the device worker and scaffold BotCast in the same session. They are cognitively different stacks, and mixing them is exactly how architecture drift starts.
+
+If the next move is BotCast, I’d make the first artifact a minimal runnable repo skeleton plus canonical episode JSON contract, because that contract will govern the router, rounds, audio pipeline, player, and receipts. If the next move is phone, ignore this entire branch and finish worker.py --once on-device first.

@@ -1,0 +1,170 @@
+This is close, but one line is wrong and would make the prototype guessy:
+
+agentty run --model qwen3.5:4b --workspace "$WS" --prompt "$GOAL_TEXT"
+
+The current Agentty CLI does not document a run subcommand or --prompt flag in that form. The verified Termux-capable Agentty CLI launches with the workspace and provider/model flags, e.g. agentty -w ~/autodroid/workspace --provider ollama -m qwen3.5:4b. 
+
+So the harness needs one more concrete adaptation step before automation.
+
+Corrected local bootstrap
+
+Install Agentty natively in Termux:
+
+pkg install git cmake clang openssl libnghttp2 -y
+
+curl -fsSL \
+https://raw.githubusercontent.com/1ay1/agentty/master/install.sh \
+| sh -s -- --build
+
+Agentty explicitly supports native Termux builds without root or proot. One caveat matters: shell/build tools run unsandboxed on unrooted Android, because Bubblewrap user namespaces are unavailable there. File tools still enforce the workspace boundary. 
+
+Verify:
+
+agentty --version
+agentty --help
+
+Then start the actual workspace against Ollama:
+
+cd ~/autodroid/workspace
+
+agentty \
+  --provider ollama \
+  -m qwen3.5:4b \
+  --workspace "$HOME/autodroid/workspace"
+
+Agentty's official CLI supports --provider ollama, -m/--model, and -w/--workspace. Filesystem tools refuse paths outside the selected workspace. 
+
+Important policy correction
+
+Because Termux cannot provide Agentty's normal Bubblewrap shell sandbox, this:
+
+"allow_shell": "workspace_only"
+
+is not sufficient enforcement by itself.
+
+The first prototype should therefore use:
+
+{
+  "workspace_root": "~/autodroid/workspace",
+  "allow_network": false,
+  "allow_shell": false,
+  "blocked_apps": [
+    "banking",
+    "authenticator",
+    "wallet"
+  ],
+  "require_confirm": [
+    "send_message",
+    "purchase",
+    "external_write"
+  ],
+  "max_steps": 20
+}
+
+Then re-enable bounded shell only after SHUT AI has a real execution wrapper around it.
+
+The missing automation primitive
+
+The documented Agentty CLI is principally an interactive terminal agent, not a simple agentty run --prompt ... batch runner. 
+
+So don't build agent-loop.sh around an invented interface.
+
+Use one of these real integration surfaces instead:
+
+Option A — ACP
+Agentty exposes Agent Client Protocol support.
+
+Option B — interactive session
+Keep Agentty running and feed approved work through its supported interface.
+
+Option C — bypass Agentty for headless execution
+SHUT AI → Ollama/OpenAI-compatible API directly
+and reserve Agentty for interactive build/operator work.
+
+Agentty already exposes agentty acp for Agent Client Protocol integrations. 
+
+For PhoneCLAW/SHUT AI, C is the cleanest bootstrap architecture:
+
+VOICE
+ ↓
+voice-in.sh
+ ↓
+inbox/*.goal.json
+ ↓
+SHUT AI WORKER
+ ↓
+Ollama API directly
+ ↓
+typed ProposedTransition
+ ↓
+Logic Lattice
+ ↓
+bounded Android executor
+ ↓
+receipt
+
+And:
+
+Agentty
+=
+interactive developer / builder seat
+
+rather than the unattended control daemon.
+
+That prevents us from forcing the wrong tool into the wrong role.
+
+First real command chain
+
+Keep Ollama running:
+
+ollama serve
+
+Verify:
+
+curl -sf http://127.0.0.1:11434/api/tags | jq .
+
+Then manually prove the model:
+
+curl http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "qwen3.5:4b",
+    "stream": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Return exactly: AUTODROID_OK"
+      }
+    ]
+  }' | jq .
+
+Only after that do we wire the watcher.
+
+Revised role split
+
+Phone A — Brain
+Ollama / LEAP
+voice capture
+SHUT AI planner
+Logic Lattice
+
+Phone B — Hands
+ClosePaw / bounded Android executor
+Accessibility / Shizuku / Termux adapter
+receipt generation
+
+Agentty
+Interactive engineering/build seat
+inside ~/autodroid/workspace
+
+Shared state
+Room/SQLite locally
++ synchronized event/artifact layer
+
+One more important correction: Syncthing and Tailscale are different things. Tailscale gives you the secure network; it does not itself provide a generic shared-folder filesystem. Use Syncthing over LAN/Tailscale, Git, SSH/SFTP, or another actual synchronization/filesystem mechanism.
+
+So the practical verdict is:
+
+Keep your tree, policy concept, voice capture and receipt model. Remove the fictional Agentty batch invocation. Use Ollama directly for the first headless worker, and keep Agentty as the interactive build seat until its ACP interface is deliberately integrated.
+
+That gives you a prototype using interfaces that actually exist.

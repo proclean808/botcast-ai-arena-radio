@@ -1,0 +1,752 @@
+Worked for 34s
+
+Yes. I pulled together the current thread, the retained project context, the relevant personal-file material I could retrieve, and then re-checked the major donor projects against their current upstream state. There is enough here to hand a builder a coherent architecture rather than another exploratory brief.
+
+SHUT AI / PhoneCLAW — Master Build Handoff
+
+1. What we are actually building
+
+The build is now best described as a local-first, Android-native, multi-model governed execution fabric.
+
+The canonical transaction is:
+
+Human intent → Android capture → typed WorkOrder → planning/review → Logic Lattice authorization → durable orchestration → bounded execution → independent verification → evidence ledger → receipt.
+
+That formulation reconciles the newer work with the earlier PhoneCLAW production specification. The stored production plan already requires native Kotlin/Jetpack Compose, Termux, Supabase, LiveKit, LiteLLM, LangGraph, A2A, MCP and local inference rather than a browser-wrapper architecture. 
+
+The critical architectural rule remains:
+
+> Models propose. Logic Lattice authorizes. Executors commit. Evidence proves.
+
+
+
+That should be hard-coded as the control-plane boundary.
+
+
+---
+
+2. The consolidated stack
+
+Layer	Primary	Secondary / donor	Function
+
+Android execution	ClosePaw-derived native rail	Termux, Automate, MuxPlane	Real handset operation
+Workflow runtime	LangGraph	deterministic native state machines	Durable execution
+Agent abstraction	LangChain	aisuite	Models/tools/structured agents
+Policy authority	Logic Lattice	SHUT AI policies	Authorization
+Specialist harness	S-Squad	provider-specific adapters	Separation of duties
+Observability	Langfuse	OTEL/device traces	Trace/eval/debug
+Evidence	SHUT AI Ledger	Room/SQLite + artifact store	Authoritative proof
+Edge inference	Liquid AI LEAP	llama.cpp, Ollama	Local models
+Model abstraction	provider adapters	aisuite/LiteLLM	Replaceable models
+Tool protocol	MCP	native adapters	Tools/data
+Agent protocol	A2A	local SHUT AI protocol	Remote agents
+Realtime	LiveKit	local audio	Voice/SIP/rooms
+State	Room/SQLite	Supabase	Local authority + synchronization
+Human memory	Obsidian/receipts	optional RAG	Durable readable history
+Cluster	Thunder⛈️Bots / Dragonfly	Wi-Fi Direct/LAN/USB/Bluetooth	Multi-device fabric
+Compute expansion	MyT-MAX	PCs/edge nodes	Heavy local compute
+
+
+This also preserves the previous tool/skill architecture, which already specified MCP registry, A2A agent-card intake, capability scopes, sandbox rules and auditable tool calls. 
+
+
+---
+
+3. The biggest new convergence: ClosePaw + LEAP
+
+This one is considerably more important than it looked initially.
+
+[ClosePaw repository](https://github.com/imoonkey/closepaw?utm_source=chatgpt.com) is now a highly relevant Android donor.
+
+Current upstream ClosePaw is:
+
+native Kotlin Android;
+
+Accessibility-driven;
+
+capable of foreground UI control;
+
+capable of background virtual-display execution through Shizuku;
+
+equipped with a floating Smart Capsule for watch/pause/takeover;
+
+integrated with Termux;
+
+equipped with bounded shell tooling;
+
+capable of browser automation through Chrome DevTools;
+
+using subagents;
+
+using app-specific SKILL.md files;
+
+producing inspectable local traces;
+
+equipped with AndroidWorld evaluation/autotuning infrastructure;
+
+provider-neutral through an OpenAI-compatible interface. 
+
+
+And here is the particularly useful discovery:
+
+ClosePaw already contains an LFMLLMClient implementation for Liquid AI's LEAP SDK. 
+
+That collapses two pieces of our roadmap together.
+
+[Liquid AI LEAP](https://leap.liquid.ai/platform?utm_source=chatgpt.com) itself now supports Android edge inference, model bundling, specialization/fine-tuning, function calling and vision. 
+
+So instead of:
+
+build Android agent → build local model integration → build LEAP integration → build virtual execution → build Termux bridge
+
+we have a legitimate donor containing substantial portions of that stack already.
+
+Assimilation target
+
+Take from ClosePaw:
+
+Android platform abstraction + virtual display + Accessibility execution + Smart Capsule + Termux bridge + app skills + trace/replay + AndroidWorld eval/autotune + LEAP seam.
+
+Do not make its ReAct loop sovereign.
+
+Put SHUT AI above it:
+
+ClosePaw proposes action → Logic Lattice evaluates → ExecutionGrant → ClosePaw executes → ClosePaw evidence → Delta verifies.
+
+That's a much stronger architecture.
+
+
+---
+
+4. LangChain / LangGraph becomes the harness, not the authority
+
+The current [LangGraph architecture](https://docs.langchain.com/oss/python/langgraph/overview?utm_source=chatgpt.com) aligns unusually well with what we've independently specified: durable execution, persistence, streaming, human-in-the-loop and low-level control over stateful agents. 
+
+Use:
+
+LangChain = model/tool abstraction and higher-level agent primitives.
+
+LangGraph = execution topology.
+
+Logic Lattice = permission to transition.
+
+That separation matters.
+
+The graph should approximately be:
+
+CAPTURE
+   ↓
+CANONICALIZE
+   ↓
+ALPHA SCOPE GATE
+   ↓
+GAMMA RESEARCH
+   ↓
+PLAN
+   ↓
+SECOND-MODEL CRITIQUE
+   ↓
+LOGIC LATTICE
+   ↓
+[ HUMAN APPROVAL when policy requires ]
+   ↓
+BETA EXECUTION
+   ↓
+DELTA VERIFICATION
+   ↓
+RECONCILIATION
+   ↓
+RECEIPT
+   ↓
+DONE / REWORK / QUARANTINE
+
+LangGraph specifically distinguishes deterministic workflows from dynamically acting agents, which fits the hybrid deterministic/agentic system we're after. 
+
+
+---
+
+5. Langfuse becomes the black-box recorder — but not the ledger
+
+[Langfuse](https://langfuse.com/self-hosting?utm_source=chatgpt.com) is green.
+
+It is open-source and self-hostable, and its current SDK architecture is OpenTelemetry-based. 
+
+Use it aggressively for:
+
+model traces → tool traces → latency → errors → costs → evaluations → regression comparisons → prompt/version tracking.
+
+But keep a bright line:
+
+Langfuse ≠ Evidence Ledger.
+
+Langfuse answers:
+
+> What happened inside the AI system?
+
+
+
+The SHUT AI Evidence Ledger answers:
+
+> What was authorized, what actually executed, under whose authority, against which state, and what proves the result?
+
+
+
+Correlate them using:
+
+mission_id
+work_order_id
+transition_id
+execution_grant_id
+agent_id
+device_id
+trace_id
+
+That gives us the "trace everything" capability without allowing an observability vendor to become execution authority.
+
+
+---
+
+6. S-Squad becomes enforceable separation of duties
+
+The agent package we just built becomes part of the repository rather than conversational lore.
+
+alpha
+
+Intent Steward / Orchestrator
+
+Scope custodian. Stops everybody before expensive or consequential work when requirements aren't frozen.
+
+beta
+
+Builder / Integration Engineer
+
+Writes/builds/tests only against Alpha's approved packet.
+
+gamma
+
+Research / Evidence Custodian
+
+This is the bot you were describing that collects everything relevant from the search, preserves citations and contradictory evidence, and prevents the builder from seeing a stripped-down research summary.
+
+delta
+
+Verifier / Release Gate
+
+Independent acceptance.
+
+No worker self-certifies.
+
+That same provider-neutral philosophy is already reflected in the retained BotCast architecture: portable identity, provider-neutral state, auditable claim/source graph and signed replay artifacts were identified as the actual moat rather than simple multi-model access. 
+
+
+---
+
+7. Logic Lattice — hard implementation contract
+
+Every side-effecting transition goes through:
+
+1. identity;
+
+
+2. delegation chain;
+
+
+3. capability;
+
+
+4. resource scope;
+
+
+5. canonical schema;
+
+
+6. freshness;
+
+
+7. preconditions;
+
+
+8. commit conditions;
+
+
+9. risk classification;
+
+
+10. approval policy;
+
+
+11. idempotency;
+
+
+12. concurrency/conflict;
+
+
+13. reversibility;
+
+
+14. adapter binding;
+
+
+15. evidence requirements;
+
+
+16. postcondition verification;
+
+
+17. reconciliation;
+
+
+18. receipt.
+
+
+
+The executor receives a signed/bounded:
+
+ExecutionGrant
+
+—not "the AI said to do it."
+
+That grant binds:
+
+transition_digest
+principal
+device/resource
+capability
+adapter
+expiry
+idempotency_key
+commit_conditions
+policy_version
+approval_refs
+
+This is the piece that turns the agent stack into infrastructure.
+
+
+---
+
+8. Android PhoneCLAW V1
+
+The retained production specification is still largely correct.
+
+Native Kotlin + Jetpack Compose remains mandatory. 
+
+The Setup/Doctor path needs to validate actual capability—not merely environment variables—including Termux, Termux:API, Bluetooth/Nearby, Accessibility, Watch connectivity, StrongBox, Supabase, LiveKit, model gateway health and multiple reachable models. 
+
+Core runtime becomes:
+
+PhoneCLAW
+   │
+   ├── SHUT AI Control Plane
+   ├── Logic Lattice
+   ├── LangGraph Runtime
+   ├── S-Squad
+   │
+   ├── ClosePaw execution adapter
+   ├── Termux adapter
+   ├── Automate adapter
+   ├── Native Android adapters
+   │
+   ├── LEAP
+   ├── llama.cpp
+   ├── Ollama
+   └── remote model adapters
+
+
+---
+
+9. MuxPlane stays alive
+
+Don't throw it away.
+
+MuxPlane already proved the correct lightweight primitive:
+
+/health
+/v1/run
+/v1/device-action
+
+plus CLI/HTTP adapters, parallel/sequential/feedback workflows, traces and allowlisted device actions.
+
+Its outstanding acceptance remains physical:
+
+Termux server → installed model → Automate /v1/run → battery/TTS → screenshot + response + Termux log.
+
+That becomes a regression fixture for the larger build rather than abandoned prototype code.
+
+
+---
+
+10. OpenWorker + aisuite are donors, not another platform dependency
+
+[OpenWorker](https://github.com/andrewyng/openworker?utm_source=chatgpt.com) is useful because its actual architecture now demonstrates:
+
+local agent server + model neutrality + connectors + MCP + local secrets + approval-gated consequential actions + scheduled execution. 
+
+Its engine is built on [aisuite](https://github.com/andrewyng/aisuite?utm_source=chatgpt.com), which now exposes both a unified provider API and an Agents API with tools, toolkits and MCP. 
+
+Take the plumbing.
+
+Don't take the desktop/Tauri product assumption.
+
+
+---
+
+11. Local model hierarchy
+
+First-class lanes:
+
+Liquid AI LEAP / LFM
+llama.cpp
+Ollama
+validated vendor NPU runtime
+
+Current phone experimentation already gives us the Ollama/Qwen lane.
+
+Preserve the operating modes:
+
+LOCAL_ONLY
+LOCAL_PREFERRED
+CLOUD_PREFERRED
+CLOUD_ONLY
+LOCKED
+
+And make them real policy.
+
+LOCAL_ONLY must fail rather than quietly call a remote provider.
+
+LEAP is particularly attractive because Liquid explicitly positions it as a full model-selection → specialization → bundling → on-device deployment toolchain. 
+
+
+---
+
+12. Thunder⛈️Bots / Dragonfly
+
+This is now the physical manifestation of the same architecture.
+
+Each node advertises:
+
+NodeIdentity
+Capabilities
+Models
+Tools
+RAM
+Storage
+Battery
+Thermals
+Network
+TrustState
+LeaseState
+AgentCard
+Health
+
+Discovery can occur over Bluetooth/Nearby.
+
+High-bandwidth execution should favor:
+
+USB
+Wi-Fi Direct
+LAN
+hotspot
+
+Remote nodes enter through authenticated network transport/A2A.
+
+The important abstraction is:
+
+> The scheduler doesn't care whether the worker is another Galaxy, MyT-MAX, a laptop, an edge box or a remote compute node.
+
+
+
+It cares about capability, policy, health and locality.
+
+That converts Dragonfly from "ten phones" into a heterogeneous compute/agent cluster architecture.
+
+
+---
+
+13. MyT-MAX
+
+MyT-MAX becomes a worker class.
+
+Not the brain.
+
+Not authority.
+
+It supplies:
+
+larger local inference;
+
+embeddings;
+
+RAG indexing;
+
+compilation;
+
+code builds;
+
+multimodal preprocessing;
+
+batch research;
+
+evaluation;
+
+regression suites;
+
+overflow compute.
+
+
+The phones remain interaction/identity/control nodes.
+
+The TiinyAI lesson should be baked directly into hardware procurement:
+
+Do not optimize around advertised aggregate RAM.
+
+Measure:
+
+effective memory bandwidth
+interconnect bandwidth
+active parameter footprint
+TTFT @ realistic context
+sustained tok/sec @ realistic context
+thermal throttling
+watts/token
+usable RAM
+model residency
+
+A huge memory pool connected through a narrow bridge is not huge AI compute.
+
+
+---
+
+14. Durable state
+
+We have several earlier architectures here; the clean consolidation is:
+
+Authoritative local event store
+
+Room / SQLite
+
+Network synchronization/control state
+
+Supabase
+
+Human-readable receipts/project memory
+
+Obsidian / Markdown
+
+Binary evidence
+
+content-addressed artifact store
+
+AI telemetry
+
+Langfuse
+
+RAG
+
+derived/rebuildable index.
+
+RAG is never authority.
+
+The causal chain is:
+
+Observation
+→ CanonicalIntent
+→ ProposedTransition
+→ PolicyDecision
+→ Approval
+→ ExecutionGrant
+→ ExecutorRequest
+→ ExternalResult
+→ Postcondition
+→ Reconciliation
+→ Receipt
+
+The older MOZzle work had already converged independently on source tagging, approval gates, execution logging, memory persistence, rollback and fail-closed behavior. 
+
+
+---
+
+15. Skill package
+
+Every deployable specialist should eventually resolve into something like:
+
+skills/
+  research-scout/
+    skill.yaml
+    ROLE.md
+    POLICY.yaml
+    TOOLS.yaml
+    INPUT.schema.json
+    OUTPUT.schema.json
+    TESTS/
+    EVALS/
+    VERSION
+    SIGNATURE
+
+The important part is that the model isn't the skill.
+
+The skill package survives model replacement.
+
+That is how Alpha/Beta/Gamma/Delta can run on GPT, Claude, Gemini, Grok, Qwen or an LFM without rewriting the operating company every time.
+
+
+---
+
+16. Build order — freeze this
+
+Sprint 1 — contracts
+
+Implement:
+
+WorkOrder
+ProposedTransition
+EvidenceRef
+ApprovalEvent
+ExecutionGrant
+Receipt
+NodeIdentity
+CapabilityGrant
+
+Then append-only SQLite ledger.
+
+Acceptance: duplicate transition cannot execute twice.
+
+Sprint 2 — deterministic spine
+
+LangGraph + Logic Lattice.
+
+Kill the process halfway through a mission.
+
+Restart it.
+
+It must recover without duplicating a side effect.
+
+That crash/reboot test is mandatory.
+
+Sprint 3 — Android
+
+Fork/integrate ClosePaw.
+
+Put SHUT AI authorization in front of consequential tools.
+
+Connect Termux.
+
+Preserve Smart Capsule/pause/takeover.
+
+Use its virtual-display abstraction.
+
+Sprint 4 — inference
+
+LEAP + Ollama/llama.cpp.
+
+Prove provider replacement.
+
+Prove LOCAL_ONLY.
+
+Sprint 5 — evidence
+
+Device trace + SHUT AI ledger + Langfuse.
+
+One mission should be reconstructable from beginning to end.
+
+Sprint 6 — Dragonfly
+
+Two phones first.
+
+Then:
+
+discover
+→ authenticate
+→ advertise capabilities
+→ assign lease
+→ execute
+→ worker disappears
+→ detect
+→ reconcile
+→ requeue
+→ finish
+
+Then scale the exact protocol to the larger stack.
+
+
+---
+
+17. First acceptance mission
+
+Do not start by having it order something or operate ten applications.
+
+Use one boring mission:
+
+VOICE/TEXT
+"Research X and create a build brief."
+
+Then require:
+
+capture
+✓
+WorkOrder
+✓
+Alpha scope
+✓
+Gamma evidence
+✓
+planner
+✓
+critic
+✓
+Lattice authorization
+✓
+Beta artifact
+✓
+Delta independent check
+✓
+SHA-256
+✓
+receipt
+✓
+
+Then one real device operation:
+
+battery status
+
+or
+
+TTS
+
+And capture:
+
+UI + API response + device log + trace + Lattice decision + artifact + hash + receipt.
+
+That gives us the first indisputable vertical slice.
+
+
+---
+
+18. What does not get to block that build
+
+Hold these outside the critical path:
+
+Thunder⛈️Bots industrial design, MyT-MAX enclosure/hardware, broad SaaS connector inventory, autonomous purchasing, unrestricted Accessibility, full BotCast broadcast infrastructure, huge dashboards, speculative Gemini/AppFunctions APIs, monetization plumbing and cosmetic polish.
+
+The older build material reached the same conclusion in another form: prove the command spine and context round-trip before turning the project into a multi-vendor authentication exercise. 
+
+That was correct.
+
+
+---
+
+Builder's one-paragraph directive
+
+> Build a real native-Android SHUT AI/PhoneCLAW execution spine proving typed human intent → durable LangGraph workflow → Logic Lattice authorization → bounded ClosePaw/Termux/native execution → independent S-Squad verification → immutable evidence receipt. Assimilate ClosePaw, Liquid AI LEAP, LangGraph/LangChain, Langfuse, OpenWorker/aisuite, MCP, A2A, LiveKit and existing MuxPlane primitives rather than rebuilding commodity infrastructure. Framework state never supersedes canonical SHUT AI contracts. No silent cloud fallback, no worker self-approval, no mocked acceptance, and no Android capability is declared complete without physical handset telemetry.
+
+
+
+Current verdict
+
+Architecture: BUILDABLE.
+Donor stack: unusually well aligned now.
+Integrated implementation: NOT YET PROVEN.
+Immediate critical path: Contracts → Lattice/LangGraph → ClosePaw Android rail → LEAP/local inference → Langfuse/evidence → two-phone Dragonfly.
+
+The most valuable new finding in this consolidation is ClosePaw already bridging the Android execution architecture and Liquid AI LEAP. That removes a meaningful amount of undifferentiated work from the path. 
+
+And the existing production instructions already give the builder concrete repository validation commands—pnpm lint/typecheck/test/build plus Android Gradle unit, APK and connected-device testing—so the handoff can go directly into implementation rather than another design cycle. 
