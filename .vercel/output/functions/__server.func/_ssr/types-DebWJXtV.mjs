@@ -1,4 +1,4 @@
-//#region node_modules/.nitro/vite/services/ssr/assets/types-BkShssTn.js
+//#region node_modules/.nitro/vite/services/ssr/assets/types-DebWJXtV.js
 var FIGHTER_IDS = [
 	"GROK",
 	"CLAUDE",
@@ -8,7 +8,8 @@ var FIGHTER_IDS = [
 var MODES = [
 	"debate",
 	"roast",
-	"home"
+	"home",
+	"council"
 ];
 //#endregion
 export { MODES as n, FIGHTER_IDS as t };

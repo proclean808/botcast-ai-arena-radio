@@ -1,13 +1,7 @@
 import { useEffect, useRef } from "react";
+import { FIGHTERS } from "@/lib/botcast/fighters";
 import type { FighterId } from "@/lib/botcast/types";
 import { FIGHTER_IDS } from "@/lib/botcast/types";
-
-const COLORS: Record<FighterId, string> = {
-  GROK: "#d4d4d8",
-  CLAUDE: "#a8b4c4",
-  GEMINI: "#8fa3b8",
-  GPT: "#b8b8c0",
-};
 
 export function RingCanvas({
   active,
@@ -47,39 +41,47 @@ export function RingCanvas({
       ctx.clearRect(0, 0, w, h);
 
       const cx = w / 2;
-      const cy = h * 0.55;
-      const rx = Math.min(w, h) * 0.36;
-      const ry = rx * 0.38;
+      const cy = h * 0.52;
+      const rx = Math.min(w, h) * 0.38;
+      const ry = rx * 0.4;
 
-      ctx.strokeStyle = "rgba(244,244,245,0.12)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(244,244,245,0.16)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(244,244,245,0.04)";
+      ctx.strokeStyle = "rgba(244,244,245,0.06)";
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
       FIGHTER_IDS.forEach((id, i) => {
         const a = -Math.PI / 2 + (i * Math.PI) / 2;
         const x = cx + Math.cos(a) * rx;
         const y = cy + Math.sin(a) * ry;
         const on = activeRef.current === id;
-        const pulse = reduced ? 1 : 1 + (on ? 0.08 * Math.sin(t * 6) : 0);
-        const r = (on ? 16 : 11) * pulse;
-        ctx.fillStyle = COLORS[id];
-        ctx.globalAlpha = on ? 1 : 0.55;
+        const pulse = reduced ? 1 : 1 + (on ? 0.1 * Math.sin(t * 6) : 0);
+        const r = (on ? 18 : 13) * pulse;
+        const hex = FIGHTERS[id].hex;
+        if (on) {
+          ctx.fillStyle = hex;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = on ? 1 : 0.7;
+        ctx.fillStyle = hex;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
-        ctx.fillStyle = "#0a0a0b";
-        ctx.font = "600 9px IBM Plex Sans, sans-serif";
+        ctx.fillStyle = "#07080c";
+        ctx.font = "700 10px IBM Plex Sans, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(id.slice(0, 1), x, y);
+        ctx.fillText(id.slice(0, 1), x, y + 0.5);
       });
 
       raf = requestAnimationFrame(draw);
@@ -89,11 +91,5 @@ export function RingCanvas({
     return () => cancelAnimationFrame(raf);
   }, [reduced]);
 
-  return (
-    <canvas
-      ref={ref}
-      className="h-[220px] w-full md:h-[280px]"
-      aria-hidden
-    />
-  );
+  return <canvas ref={ref} className="h-[240px] w-full md:h-[300px]" aria-hidden />;
 }

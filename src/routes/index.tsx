@@ -1,23 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mic, Play, Square } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CouncilBoard } from "@/components/council-board";
 import { RingCanvas } from "@/components/ring-canvas";
 import { cn } from "@/lib/cn";
-import { FIGHTERS, MODE_COPY } from "@/lib/botcast/fighters";
+import { CHARGES, FLOW_STEPS, MODE_LONG } from "@/lib/botcast/content";
+import { FIGHTERS } from "@/lib/botcast/fighters";
 import { runEpisode } from "@/lib/botcast/run-episode";
 import { FIGHTER_IDS, MODES, type Episode, type FighterId, type Mode } from "@/lib/botcast/types";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  const [topic, setTopic] = useState("Whether the house should shut up and listen");
-  const [mode, setMode] = useState<Mode>("debate");
+  const [topic, setTopic] = useState<string>(CHARGES[0]);
+  const [mode, setMode] = useState<Mode>("council");
+  const [phase, setPhase] = useState<0 | 1 | 2>(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [episode, setEpisode] = useState<Episode | null>(null);
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [councilStage, setCouncilStage] = useState(0);
+  const tapeRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,16 +34,20 @@ function Home() {
 
   const active: FighterId | null = useMemo(() => {
     if (!episode) return null;
+    if (episode.mode === "council") {
+      if (councilStage === 2) return episode.judge.winner;
+      return episode.turns[0]?.speaker ?? null;
+    }
     if (cursor >= episode.turns.length) return episode.judge.winner;
     return episode.turns[cursor]?.speaker ?? null;
-  }, [episode, cursor]);
+  }, [episode, cursor, councilStage]);
 
   useEffect(() => {
     if (!playing || !episode) return;
     const turn = episode.turns[cursor];
     const text = turn
       ? `${turn.speaker}. ${turn.text}`
-      : `Judge. Winner ${episode.judge.winner}. ${episode.judge.summary}`;
+      : `Chairman. ${episode.judge.winner}. ${episode.judge.summary}`;
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 1.02;
     u.pitch = 0.95;
@@ -51,15 +60,27 @@ function Home() {
     return () => window.speechSynthesis.cancel();
   }, [playing, cursor, episode]);
 
+  useEffect(() => {
+    if (!episode || episode.mode !== "council" || reduced) return;
+    if (councilStage >= 2) return;
+    const id = window.setTimeout(() => setCouncilStage((s) => Math.min(2, s + 1)), 4200);
+    return () => window.clearTimeout(id);
+  }, [episode, councilStage, reduced]);
+
   async function ring() {
     setBusy(true);
     setError(null);
     setPlaying(false);
+    setCouncilStage(0);
     window.speechSynthesis?.cancel();
     try {
       const ep = await runEpisode({ data: { topic, mode } });
       setEpisode(ep);
       setCursor(0);
+      setPhase(2);
+      requestAnimationFrame(() => {
+        tapeRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ring failed");
     } finally {
@@ -68,89 +89,128 @@ function Home() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-4 pb-16 pt-8 md:px-8">
-      <header className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-display text-sm tracking-[0.28em] text-muted uppercase">
-            Arena radio
-          </p>
-          <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">
-            BOTCAST
-          </h1>
-          <p className="mt-2 max-w-md text-sm text-muted">
-            Four personas. Two rounds. One frozen charge. Live Grok when the
-            booth is open — local booth otherwise.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-subtle">
-          <Mic className="size-4" aria-hidden />
-          <span>Receipts, not vibes</span>
-        </div>
+    <main className="mx-auto min-h-screen max-w-5xl px-4 pb-20 pt-8 md:px-8">
+      <header className="mb-8">
+        <p className="font-display text-sm tracking-[0.28em] text-grok uppercase">Arena radio</p>
+        <h1 className="font-display text-5xl leading-none tracking-tight md:text-7xl">BOTCAST</h1>
+        <p className="mt-3 max-w-xl text-sm text-muted">
+          Four colored seats. One frozen charge. You pick the format, they
+          argue, a name lands on the board.
+        </p>
       </header>
 
-      <section className="rounded-xl border border-border bg-surface p-4 md:p-6">
+      <ol className="mb-8 grid grid-cols-3 gap-2">
+        {FLOW_STEPS.map((s, i) => (
+          <li
+            key={s.n}
+            className={cn(
+              "rounded-lg border px-3 py-3",
+              phase === i ? "border-accent bg-raised" : "border-border bg-surface",
+            )}
+          >
+            <p className="font-display text-xs tracking-widest text-subtle">{s.n}</p>
+            <p className="mt-1 text-sm font-medium">{s.title}</p>
+            <p className="mt-1 hidden text-xs text-muted md:block">{s.hint}</p>
+          </li>
+        ))}
+      </ol>
+
+      <section className="rounded-xl border border-border bg-surface/80 p-4 md:p-6">
         <RingCanvas active={active} reduced={reduced} />
-        <ul className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
-          {FIGHTER_IDS.map((id) => (
-            <li
-              key={id}
-              className={cn(
-                "rounded-md border border-border bg-raised px-3 py-2",
-                active === id && "border-accent",
-              )}
-            >
-              <p className="font-display text-lg tracking-wide">{id}</p>
-              <p className="text-xs text-muted">{FIGHTERS[id].role}</p>
-            </li>
-          ))}
+        <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+          {FIGHTER_IDS.map((id) => {
+            const f = FIGHTERS[id];
+            return (
+              <li
+                key={id}
+                className={cn(
+                  "rounded-md border border-border border-t-[3px] bg-raised px-3 py-3",
+                  f.edge,
+                  active === id && "ring-1 ring-accent",
+                )}
+              >
+                <p className={cn("font-display text-lg tracking-wide", f.text)}>{id}</p>
+                <p className="text-xs text-muted">{f.role}</p>
+                <p className="mt-2 text-xs leading-snug text-subtle">{f.line}</p>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
-      <section className="mt-6 grid gap-4 md:grid-cols-[1fr_220px]">
-        <label className="block">
-          <span className="mb-2 block text-xs font-medium uppercase tracking-wider text-subtle">
-            Frozen topic
-          </span>
-          <textarea
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            rows={3}
-            className="w-full rounded-lg border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
-          />
-        </label>
-        <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-subtle">
-            Format
-          </legend>
-          <div className="flex flex-col gap-2">
-            {MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={cn(
-                  "rounded-md border px-3 py-2 text-left text-sm",
-                  mode === m
-                    ? "border-accent bg-accent text-accent-fg"
-                    : "border-border bg-raised text-fg",
-                )}
-              >
-                <span className="block font-medium">{MODE_COPY[m].label}</span>
-                <span className="block text-xs opacity-80">{MODE_COPY[m].blurb}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+      <section className="mt-8">
+        <p className="mb-3 text-xs font-medium uppercase tracking-wider text-subtle">01 Format</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setMode(m);
+                setPhase(1);
+              }}
+              className={cn(
+                "rounded-lg border px-4 py-4 text-left",
+                mode === m
+                  ? "border-accent bg-accent text-accent-fg"
+                  : "border-border bg-raised text-fg",
+              )}
+            >
+              <span className="block font-display text-xl tracking-wide">{MODE_LONG[m].label}</span>
+              <span className="mt-1 block text-sm opacity-90">{MODE_LONG[m].blurb}</span>
+              <span className="mt-2 block text-xs opacity-70">{MODE_LONG[m].beats}</span>
+            </button>
+          ))}
+        </div>
       </section>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <section className="mt-8">
+        <p className="mb-3 text-xs font-medium uppercase tracking-wider text-subtle">
+          02 Freeze a charge
+        </p>
+        <textarea
+          value={topic}
+          onChange={(e) => {
+            setTopic(e.target.value);
+            setPhase(1);
+          }}
+          rows={3}
+          className="w-full rounded-lg border border-border bg-raised px-3 py-3 text-sm text-fg outline-none focus:border-accent"
+        />
+        <div className="mt-3 flex flex-wrap gap-2">
+          {CHARGES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => {
+                setTopic(c);
+                setPhase(1);
+              }}
+              className={cn(
+                "rounded-full border px-3 py-2 text-left text-xs",
+                topic === c
+                  ? "border-accent bg-accent text-accent-fg"
+                  : "border-border bg-surface text-muted",
+              )}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="sticky bottom-4 z-10 mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface/95 p-3 backdrop-blur-sm">
         <button
           type="button"
           onClick={ring}
-          disabled={busy}
+          disabled={busy || !topic.trim()}
           className="min-h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-fg disabled:opacity-50"
         >
-          {busy ? "In the booth…" : "Ring the bell"}
+          {busy
+            ? "In the booth…"
+            : mode === "council"
+              ? "03 Convene council"
+              : "03 Ring the bell"}
         </button>
         {episode ? (
           <button
@@ -169,41 +229,79 @@ function Home() {
             {playing ? <Square className="size-4" /> : <Play className="size-4" />}
             {playing ? "Stop read" : "Read aloud"}
           </button>
-        ) : null}
+        ) : (
+          <p className="flex items-center gap-2 text-xs text-subtle">
+            <Mic className="size-4" aria-hidden />
+            {MODE_LONG[mode].beats}
+          </p>
+        )}
       </div>
       {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
 
       {episode ? (
-        <section className="mt-10 space-y-4">
+        <section ref={tapeRef} className="mt-12 space-y-4">
           <p className="text-sm text-muted">{episode.host}</p>
           <p className="text-xs uppercase tracking-wider text-subtle">
-            {episode.source === "live" ? "Live booth" : "Local booth"} · Round tape
+            {episode.source === "live" ? "Live booth" : "Local booth"}
+            {episode.mode === "council" ? " · Council tape" : " · Round tape"}
           </p>
-          <ol className="space-y-3">
-            {episode.turns.map((turn, i) => (
-              <li
-                key={`${turn.round}-${turn.speaker}-${i}`}
-                className={cn(
-                  "rounded-lg border border-border bg-surface p-4",
-                  i === cursor && "border-accent",
-                )}
-              >
-                <p className="font-display text-sm tracking-wider text-muted">
-                  R{turn.round} · {turn.speaker}
+          {episode.mode === "council" && episode.council ? (
+            <CouncilBoard
+              episode={episode}
+              stage={councilStage}
+              onStage={setCouncilStage}
+            />
+          ) : (
+            <>
+              <ol className="space-y-3">
+                {episode.turns.map((turn, i) => (
+                  <li
+                    key={`${turn.round}-${turn.speaker}-${i}`}
+                    className={cn(
+                      "rounded-lg border border-border bg-surface p-4 border-l-[3px]",
+                      FIGHTERS[turn.speaker].rail,
+                      i === cursor && "ring-1 ring-accent",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "font-display text-sm tracking-wider",
+                        FIGHTERS[turn.speaker].text,
+                      )}
+                    >
+                      R{turn.round} · {turn.speaker}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed">{turn.text}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="rounded-xl border border-border bg-raised p-5">
+                <p className="font-display text-xs tracking-[0.2em] text-subtle uppercase">
+                  Judge
                 </p>
-                <p className="mt-1 text-sm leading-relaxed">{turn.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="rounded-xl border border-border bg-raised p-5">
-            <p className="font-display text-xs tracking-[0.2em] text-subtle uppercase">
-              Judge
-            </p>
-            <p className="mt-1 font-display text-3xl tracking-tight">
-              {episode.judge.winner}
-            </p>
-            <p className="mt-2 text-sm text-muted">{episode.judge.summary}</p>
-          </div>
+                <p
+                  className={cn(
+                    "mt-1 font-display text-3xl tracking-tight",
+                    FIGHTERS[episode.judge.winner].text,
+                  )}
+                >
+                  {episode.judge.winner}
+                </p>
+                <p className="mt-2 text-sm text-muted">{episode.judge.summary}</p>
+              </div>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setEpisode(null);
+              setPhase(1);
+              window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+            }}
+            className="min-h-11 rounded-lg border border-border bg-raised px-4 text-sm"
+          >
+            New charge
+          </button>
         </section>
       ) : null}
     </main>

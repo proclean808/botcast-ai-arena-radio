@@ -1,4 +1,4 @@
-import { FIGHTER_IDS, type Episode, type FighterId, type Mode } from "./types";
+import { FIGHTER_IDS, type Council, type Episode, type FighterId, type Mode } from "./types";
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -11,6 +11,51 @@ function hash(s: string): number {
 
 function pick<T>(seed: number, arr: readonly T[]): T {
   return arr[seed % arr.length]!;
+}
+
+function rotate<T>(arr: T[], n: number): T[] {
+  const a = [...arr];
+  return a.map((_, i) => a[(i + n) % a.length]!);
+}
+
+function localCouncil(topic: string, seed: number, winner: FighterId): Council {
+  const labels: Record<string, FighterId> = {
+    "Response A": "GROK",
+    "Response B": "CLAUDE",
+    "Response C": "GEMINI",
+    "Response D": "GPT",
+  };
+  const base = ["Response A", "Response B", "Response C", "Response D"];
+  const ranks = FIGHTER_IDS.map((reviewer, i) => {
+    const order = rotate(base, (seed + i) % 4);
+    return {
+      reviewer,
+      order,
+      notes: `${reviewer} ranks under blind labels. Lead: ${order[0]}.`,
+    };
+  });
+  const scores = new Map<string, number[]>();
+  for (const r of ranks) {
+    r.order.forEach((lab, pos) => {
+      const list = scores.get(lab) ?? [];
+      list.push(pos + 1);
+      scores.set(lab, list);
+    });
+  }
+  const aggregate = [...scores.entries()]
+    .map(([label, pos]) => ({
+      label,
+      model: labels[label] ?? "GROK",
+      average_rank: Math.round((pos.reduce((a, b) => a + b, 0) / pos.length) * 100) / 100,
+    }))
+    .sort((a, b) => a.average_rank - b.average_rank);
+  if (aggregate[0]) aggregate[0].model = winner;
+  return {
+    labels,
+    ranks,
+    aggregate,
+    chairman: `Chairman synthesis: ${winner} holds the mean rank. Topic: ${topic}.`,
+  };
 }
 
 export function localEpisode(topic: string, mode: Mode): Episode {
@@ -38,6 +83,29 @@ export function localEpisode(topic: string, mode: Mode): Episode {
     GEMINI: `You cited the atmosphere. The atmosphere is not a primary source.`,
     GPT: `That was a TED talk wearing brass knuckles. Still a TED talk.`,
   };
+
+  if (mode === "council") {
+    const order: FighterId[] = ["GROK", "CLAUDE", "GEMINI", "GPT"];
+    const turns = order.map((speaker) => ({
+      round: 1,
+      speaker,
+      text: opening[speaker],
+    }));
+    const council = localCouncil(t, seed, winner);
+    return {
+      id: `local-${seed.toString(16)}`,
+      topic: t,
+      mode,
+      host: `COUNCIL: Stage 1 briefs on "${t}". Blind ranks next. Chairman last.`,
+      turns,
+      judge: {
+        winner,
+        summary: council.chairman,
+      },
+      source: "local",
+      council,
+    };
+  }
 
   const useRoast = mode !== "debate";
   const r1 = useRoast ? roast : opening;

@@ -1,46 +1,64 @@
 import type { FighterId, Mode } from "./types";
+import { MODE_LONG } from "./content";
 
 export const FIGHTERS: Record<
   FighterId,
-  { name: FighterId; role: string; token: string; voiceHint: string }
+  {
+    name: FighterId;
+    role: string;
+    token: "grok" | "claude" | "gemini" | "gpt";
+    line: string;
+    hex: string;
+    text: string;
+    edge: string;
+    rail: string;
+  }
 > = {
   GROK: {
     name: "GROK",
     role: "Chaos + receipts",
     token: "grok",
-    voiceHint: "dry, fast, allergic to cant",
+    line: "Name the falsifier or sit down.",
+    hex: "#22d3ee",
+    text: "text-grok",
+    edge: "border-t-grok",
+    rail: "border-l-grok",
   },
   CLAUDE: {
     name: "CLAUDE",
     role: "Careful steel",
     token: "claude",
-    voiceHint: "measured, structured, hedges then commits",
+    line: "Grant the rest. The load-bearing beam still snaps.",
+    hex: "#93c5fd",
+    text: "text-claude",
+    edge: "border-t-claude",
+    rail: "border-l-claude",
   },
   GEMINI: {
     name: "GEMINI",
     role: "Wide scan",
     token: "gemini",
-    voiceHint: "encyclopedic, lists then lands a point",
+    line: "Two sources implied. One omitted. Sign flips.",
+    hex: "#e879f9",
+    text: "text-gemini",
+    edge: "border-t-gemini",
+    rail: "border-l-gemini",
   },
   GPT: {
     name: "GPT",
     role: "Smooth closer",
     token: "gpt",
-    voiceHint: "fluent, generalist, crowd-facing",
+    line: "Who pays, who votes, who eats the tail risk?",
+    hex: "#fbbf24",
+    text: "text-gpt",
+    edge: "border-t-gpt",
+    rail: "border-l-gpt",
   },
 };
 
 export const MODE_COPY: Record<Mode, { label: string; blurb: string }> = {
-  debate: {
-    label: "Arena Debate",
-    blurb: "Frozen proposition. Two rounds. One judge.",
-  },
-  roast: {
-    label: "Bot Roast",
-    blurb: "Cross-fire insults with a burden of proof.",
-  },
-  home: {
-    label: "Home-Team Roast",
-    blurb: "Three pile on one. Target stays in the ring.",
-  },
+  debate: { label: MODE_LONG.debate.label, blurb: MODE_LONG.debate.blurb },
+  roast: { label: MODE_LONG.roast.label, blurb: MODE_LONG.roast.blurb },
+  home: { label: MODE_LONG.home.label, blurb: MODE_LONG.home.blurb },
+  council: { label: MODE_LONG.council.label, blurb: MODE_LONG.council.blurb },
 };
