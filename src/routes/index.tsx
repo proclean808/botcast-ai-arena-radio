@@ -92,7 +92,7 @@ function Home() {
     <main className="mx-auto min-h-screen max-w-5xl px-4 pb-20 pt-8 md:px-8">
       <header className="mb-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="arena-badge text-success">Online · Grok 4.5</span>
+          <span className="arena-badge text-success">BotCast prototype</span>
           <span className="arena-badge text-accent">Performance · Arena</span>
         </div>
         <p className="font-display text-sm tracking-[0.28em] text-grok uppercase">
@@ -111,8 +111,7 @@ function Home() {
           </h1>
         </div>
         <p className="mt-3 max-w-xl text-sm text-muted">
-          Four seats. One frozen charge. Format, then the tape. A name lands on
-          the board.
+          Four scripted personas, one topic. Generated episodes use one hosted Grok call; when unavailable, this app shows a scripted preview.
         </p>
       </header>
 
@@ -268,10 +267,10 @@ function Home() {
                 episode.source === "live" ? "text-success" : "text-warning",
               )}
             >
-              {episode.source === "live" ? "Live booth" : "Local booth"}
+              {episode.source === "live" ? "Hosted Grok generation" : "Scripted preview"}
             </span>
             <span className="arena-badge text-accent">
-              {episode.mode === "council" ? "Council tape" : "Round tape"}
+              {episode.mode === "council" ? "Council simulation" : "Round transcript"}
             </span>
           </div>
           {episode.mode === "council" && episode.council ? (
