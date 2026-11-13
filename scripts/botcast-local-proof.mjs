@@ -66,7 +66,7 @@ try {
     recipient: "critic", requestedAction: "Critique the outline", permittedInputs: { brief, outline },
     deadline, outputLocation: "critique.result.json", status: "AUTHORIZED" };
   const critique = await execute(critiqueTask,
-    `Brief: ${brief}\nOutline: ${outline}\nIdentify one strength and one concrete improvement.`, model);
+    `Brief: ${brief}\nOutline: ${outline}\nIn two short sentences: name one specific strength, then name one missing customer interview question to add. Do not repeat the outline.`, model);
   record("verdict.json", { version: 1, episodeId: id, status: "EXECUTED", at: now(),
     device: "S25 (SM-S938U1)", transport: "local files", inference: "on-device llama.cpp",
     model, tasks: ["outline", "critique"], note: "Two sequential roles on one phone and one local model; S26 participation is unverified." });

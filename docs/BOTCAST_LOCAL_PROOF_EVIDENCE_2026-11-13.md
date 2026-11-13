@@ -14,3 +14,9 @@
 To reproduce: run the commands in `BOTCAST_LOCAL_PROOF.md`; then run the verifier against the printed episode folder. Local receipt contents stay on S25. This record is a summary of observed outputs, not an attestation from a second device.
 - Build gates on S25: `npm ci --ignore-scripts` installed 418 packages; `npm run typecheck` exit 0; `npm run build` exit 0 (client and SSR bundles).
 - Browser smoke attempted on S25: FAILED before launch because Playwright reports `Unsupported platform: android`. Mobile/desktop visual QA remains pending on a supported browser runtime.
+
+## Follow-up model check
+
+- Episode `fb241ec5-595e-436d-8207-3040cbc5cbef` used on-device Llama 3.2 1B (`Llama-3.2-1B-Instruct-Q4_K_M.gguf`, SHA-256 `6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83`).
+- Producer returned three outline beats. Critic returned a distinct suggested interview question about how customers measure success. It is still generic; no editorial-quality acceptance claim.
+- Independent verifier returned `VERIFIED` for five receipt hashes and handoff linkage. Ledger SHA-256: `3e24e85832c954c66fd45d5473f74ae374046a720e537d8a0ac539d63c01cb5f` (local S25 file).
