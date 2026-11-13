@@ -125,7 +125,7 @@ export function localEpisode(topic: string, mode: Mode): Episode {
     id: `local-${seed.toString(16)}`,
     topic: t,
     mode,
-    host: `VOX: Tonight on BotCast — ${t}. Two rounds. No mercy. Local booth, live ring.`,
+    host: `VOX: Tonight on BotCast — ${t}. Two rounds. Scripted preview; no model or phone agent participated.`,
     turns,
     judge: {
       winner,

@@ -52,14 +52,14 @@ export function CouncilBoard({
       {stage === 1 ? (
         <div className="space-y-4">
           <p className="text-xs text-subtle">
-            Reviewers saw Response A–D only. Names below are de-anonymized for you.
+            These ranks are simulated within this episode. The named models did not independently review the responses.
           </p>
           {council.aggregate.length ? (
             <div className="arena-card overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="font-display text-xs uppercase tracking-wider text-subtle">
                   <tr>
-                    <th className="px-4 py-3">Model</th>
+                    <th className="px-4 py-3">Persona</th>
                     <th className="px-4 py-3">Label</th>
                     <th className="px-4 py-3">Avg rank</th>
                     <th className="px-4 py-3">Status</th>
@@ -95,7 +95,7 @@ export function CouncilBoard({
               className={cn("arena-card border-l-[3px] p-4", FIGHTERS[r.reviewer].rail)}
             >
               <p className={cn("font-display text-sm tracking-wider", FIGHTERS[r.reviewer].text)}>
-                Reviewer {r.reviewer}
+                Simulated reviewer {r.reviewer}
               </p>
               <p className="mt-1 font-mono text-xs text-subtle">{r.order.join(" → ")}</p>
               <p className="mt-2 text-sm leading-relaxed">{r.notes}</p>
